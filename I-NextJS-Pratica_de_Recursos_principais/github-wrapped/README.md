@@ -39,8 +39,8 @@ Aplicação web que transforma a atividade pública de um usuário do GitHub em 
 | # | Recurso | Arquivo(s) | Status |
 | --- | --- | --- | --- |
 | 1 | Sistema de Roteamento | `app/(site)/page.tsx`, `app/(site)/ranking/page.tsx`, `app/(site)/[usuario]/layout.tsx`, `app/(site)/[usuario]/page.tsx`, `app/(site)/[usuario]/compartilhar/page.tsx`, `app/(site)/[usuario]/@modal/default.tsx`, `app/(site)/[usuario]/@modal/(.)compartilhar/page.tsx`, `app/(site)/[usuario]/[tela]/page.tsx` | Concluído |
-| 2 | Sistema de Layouts | `app/layout.tsx`, `app/(site)/[usuario]/layout.tsx`, `app/(site)/[usuario]/[tela]/layout.tsx` | Planejado |
-| 3 | Sistema de Navegação | `components/StoryPlayer.tsx` (`useRouter`), `app/(site)/[usuario]/page.tsx` (`<Link>`), `app/(site)/page.tsx` (`<Link>`) | Planejado |
+| 2 | Sistema de Layouts | `app/layout.tsx`, `app/globals.css`, `app/(site)/[usuario]/layout.tsx`, `app/(site)/[usuario]/[tela]/layout.tsx`, `components/StoryShell.tsx` | Concluído |
+| 3 | Sistema de Navegação | `components/StoryShell.tsx` (`useRouter`, `<Link>`), `app/(site)/[usuario]/page.tsx` (`<Link>`), `app/(site)/[usuario]/[tela]/page.tsx` (`<Link>`), `app/(site)/page.tsx` (`<Link>`) | Concluído |
 | 4 | Loading e Streaming | `app/(site)/[usuario]/[tela]/loading.tsx`, `app/(site)/page.tsx` (`<Suspense>`), `app/(site)/ranking/page.tsx` (`<Suspense>`) | Planejado |
 | 5 | Tratamento de Erros | `app/(site)/[usuario]/not-found.tsx`, `app/(site)/[usuario]/[tela]/error.tsx` | Planejado |
 | 6 | Server Components | `app/(site)/page.tsx`, `app/(site)/ranking/page.tsx`, `app/(site)/[usuario]/page.tsx`, `app/(site)/[usuario]/[tela]/page.tsx` | Planejado |

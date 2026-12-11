@@ -28,3 +28,28 @@ Este arquivo registra o que foi gerado em cada etapa do **GitHub Wrapped** e **p
 - **Route Group `(site)`:** Pastas entre parênteses organizam rotas e permitem compartilhar layouts sem adicionar segmentos à URL final.
 - **Parallel Route `@modal` + Intercepting Route `(.)compartilhar`:** Slots `@pasta` não contam como segmentos de URL; por isso `(.)compartilhar` (mesmo nível) intercepta `/[usuario]/compartilhar` durante navegações client-side via `<Link>` e exibe o modal sobre a capa, enquanto acessos diretos ou recarregamentos renderizam `compartilhar/page.tsx` em tela cheia.
 - **`params` assíncrono + `cacheComponents: true`:** No Next.js 16, `params` é uma `Promise` tratada como dado de runtime. Ao ler `await params` fora de `<Suspense>`, o `next build` acusa erro de prerender (`blocking-prerender-dynamic`). Envolver o subcomponente que faz `await params` em `<Suspense>` ativa o **Partial Prerendering (`◐`)**: o shell HTML é pré-renderizado e o trecho dinâmico é entregue via streaming.
+
+---
+
+## Etapa 2 — Sistema de Layouts
+
+### O que foi gerado
+- `app/layout.tsx`: atualizado com `lang="pt-BR"`, `metadata` (`title.template` e `description`) e fontes otimizadas via `next/font/google` (`Geist` e `Geist_Mono`).
+- `app/globals.css`: paleta em tons de azul e branco (`#E9F1FA`, `#00ABE4`, `#FFFFFF`).
+- `components/StoryShell.tsx` e `app/(site)/[usuario]/[tela]/layout.tsx`: shell persistente do player de stories com barra de progresso de 5 segmentos.
+
+### Por que o Next.js resolve assim
+- **Persistência de Layout:** No App Router, `layout.tsx` mantém sua árvore React montada durante navegações entre irmãos do mesmo segmento (`/[usuario]/numeros` → `/[usuario]/linguagens`). Apenas `{children}` muda, evitando remontagem da barra de progresso.
+- **`useParams()` sob `cacheComponents: true`:** Como `useParams()` depende da URL em runtime, o Next.js 16 exige que o componente que o consome esteja dentro de `<Suspense>` para que a casca estática da rota possa ser pré-renderizada.
+- **`next/font/google`:** Baixa e hospeda as fontes no próprio build, eliminando *layout shift* e requisições externas em tempo de execução no navegador.
+
+---
+
+## Etapa 3 — Sistema de Navegação
+
+### O que foi gerado
+- `components/StoryShell.tsx`: atualizado com timer de avanço automático (6s por tela), botão **Pausar / Continuar**, atalhos de teclado (`ArrowRight`, `ArrowLeft` e `Espaço`) via `useRouter`, além de `<Link>` em cada segmento da barra de progresso.
+
+### Por que o Next.js resolve assim
+- **`<Link>` vs `useRouter`:** `<Link>` é ideal para navegação declarativa acionada por clique do usuário e aproveita o *prefetching* automático do App Router (com `partialPrefetching: true` habilitado no `next.config.ts`). Já `useRouter()` (`next/navigation`) é necessário para navegação imperativa disparada por efeitos colaterais no cliente — como timers (`setInterval`) e listeners globais de teclado (`keydown`).
+- **Soft navigation:** Tanto `<Link>` quanto `router.push()` realizam *soft navigation*: o Next.js busca apenas o payload RSC do novo segmento `[tela]`, mantendo o `StoryShell` no layout montado sem recarregar o documento.

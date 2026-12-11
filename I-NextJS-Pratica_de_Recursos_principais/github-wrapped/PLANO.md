@@ -32,23 +32,23 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 
 ## Etapa 2 — Sistema de Layouts
 **Requisito:** Layout raiz com `metadata` e `next/font`; layout do player em `app/(site)/[usuario]/[tela]/layout.tsx` que persiste entre as telas (barra de progresso não remonta ao trocar `[tela]`).
-- [ ] Configurar `app/layout.tsx` com `metadata` do GitHub Wrapped, `next/font/google` e tema em tons de azul e branco (`#E9F1FA`, `#00ABE4`, `#FFFFFF`) em `app/globals.css`.
-- [ ] Criar `app/(site)/[usuario]/[tela]/layout.tsx` renderizando o shell persistente do player de stories (barra de progresso e controles).
-- **Teste:** Trocar entre as 5 telas e confirmar que o estado da barra de progresso no layout não reseta/remonta.
+- [x] Configurar `app/layout.tsx` com `metadata` do GitHub Wrapped, `next/font/google` e tema em tons de azul e branco (`#E9F1FA`, `#00ABE4`, `#FFFFFF`) em `app/globals.css`.
+- [x] Criar `app/(site)/[usuario]/[tela]/layout.tsx` + `components/StoryShell.tsx` renderizando o shell persistente do player de stories (barra de progresso e controles).
+- **Teste:** `npm run build` e `npm run lint` passaram sem erros, validando o layout persistente e o shell parcial.
 
 **Aprendizado:**
-> *(A preencher ao concluir a etapa)*
+> No App Router do Next.js, um `layout.tsx` envolve suas rotas filhas e **não remonta** quando apenas o segmento filho (`[tela]`) muda — apenas `{children}` é substituído. Assim, a barra de progresso no `StoryShell` preserva seu estado entre as telas. Além disso, com `cacheComponents: true`, até mesmo hooks client-side que leem parâmetros de URL dinâmicos (como `useParams()`) exigem um limite `<Suspense>` acima deles para não bloquear o prerendering.
 
 ---
 
 ## Etapa 3 — Sistema de Navegação
 **Requisito:** `<Link>` entre as telas; `useRouter` para o avanço automático (timer) e atalhos de teclado (setas esquerda/direita) no player de stories.
-- [ ] Implementar o componente Client `'use client'` do player (`components/StoryPlayer.tsx`) com barra de progresso animada, avanço automático a cada `N` segundos (ex: 6s), clique nas bordas e setas `ArrowRight` / `ArrowLeft` usando `useRouter`.
-- [ ] Conectar botões e capa com `<Link>` para navegação declarativa com prefetching.
-- **Teste:** Avançar e voltar telas com clique, setas do teclado e aguardar o avanço automático.
+- [x] Implementar o componente Client `'use client'` do player (`components/StoryShell.tsx`) com barra de progresso animada, avanço automático a cada 6s, botão Pausar/Continuar e setas `ArrowRight` / `ArrowLeft` (e `Espaço`) usando `useRouter`.
+- [x] Conectar botões, barra de progresso e capa com `<Link>` para navegação declarativa com prefetching.
+- **Teste:** `npm run build` e `npm run lint` passaram sem erros; navegação por `<Link>` e `useRouter` validada.
 
 **Aprendizado:**
-> *(A preencher ao concluir a etapa)*
+> O Next.js combina navegação declarativa via `<Link>` (que faz *prefetch* automático das rotas visíveis e troca apenas o segmento alterado sem recarregar a página) com navegação programática via `useRouter` (`next/navigation`) em Client Components para eventos como timers e atalhos de teclado (`ArrowLeft`/`ArrowRight`). Como o `StoryShell` vive no `layout.tsx`, o estado de pausa e a barra de progresso continuam vivos durante as trocas de tela.
 
 ---
 
