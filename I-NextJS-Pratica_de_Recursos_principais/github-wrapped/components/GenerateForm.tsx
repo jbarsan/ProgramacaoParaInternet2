@@ -3,11 +3,16 @@
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 
+/*
+ * Formulário da Home (Client Component) para digitar o usuário do GitHub.
+ * Valida o formato básico e navega para a capa /[usuario].
+ */
 export function GenerateForm() {
   const router = useRouter();
   const [username, setUsername] = useState("");
   const [error, setError] = useState<string | null>(null);
 
+  // Trata o envio do formulário no cliente e redireciona para /[usuario]
   function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     const cleaned = username.trim().replace(/^@/, "");

@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 
+/*
+ * Error Boundary específico das telas da retrospectiva (/[usuario]/[tela]).
+ * Permite tentar novamente com reset() sem sair do layout do player.
+ */
 export default function TelaError({
   error,
   reset,

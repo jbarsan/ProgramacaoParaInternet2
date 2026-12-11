@@ -48,6 +48,7 @@ const WEEKDAYS_PT = [
   "Sábado",
 ];
 
+// Converte a hora (0-23) em uma faixa legível do dia
 function getTimeSlotLabel(hour: number): string {
   if (hour >= 0 && hour < 6) return "Madrugada (00h–06h)";
   if (hour >= 6 && hour < 12) return "Manhã (06h–12h)";
@@ -55,18 +56,23 @@ function getTimeSlotLabel(hour: number): string {
   return "Noite (18h–00h)";
 }
 
+/*
+ * Consolida os dados brutos do GitHub nas métricas exibidas pelas 5 telas
+ * da retrospectiva (números, top 5 linguagens, repositório destaque e ritmo).
+ */
 export function calculateWrappedMetrics(
   user: GitHubUser,
   repos: GitHubRepo[],
   events: GitHubEvent[],
   year = new Date().getFullYear()
 ): WrappedMetrics {
+  // Soma as estrelas de todos os repositórios retornados
   const totalStars = repos.reduce(
     (sum, repo) => sum + (repo.stargazers_count || 0),
     0
   );
 
-  // Top 5 linguagens pela linguagem principal de cada repositório
+  // Agrupa os repositórios pela linguagem principal para montar o Top 5
   const langCounts = new Map<string, number>();
   let reposWithLang = 0;
   for (const repo of repos) {
@@ -86,7 +92,7 @@ export function calculateWrappedMetrics(
         reposWithLang > 0 ? Math.round((count / reposWithLang) * 100) : 0,
     }));
 
-  // Repositório destaque (mais estrelas)
+  // Seleciona o repositório com maior número de estrelas
   const sortedByStars = [...repos].sort(
     (a, b) => (b.stargazers_count || 0) - (a.stargazers_count || 0)
   );
@@ -101,7 +107,7 @@ export function calculateWrappedMetrics(
       }
     : null;
 
-  // Ritmo (últimos 30 dias / até 300 eventos)
+  // Analisa os eventos públicos dos últimos 30 dias (até 300) por dia da semana e faixa horária
   const weekdayCounts = new Map<string, number>();
   const slotCounts = new Map<string, number>();
 

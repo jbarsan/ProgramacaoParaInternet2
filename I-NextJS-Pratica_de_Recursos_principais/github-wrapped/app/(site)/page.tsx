@@ -5,6 +5,10 @@ import { GenerateForm } from "@/components/GenerateForm";
 import { ListSkeleton } from "@/components/Skeletons";
 import { getMostReactedWrappeds, getMostViewedWrappeds } from "@/lib/wrapped";
 
+/*
+ * Server Component assíncrono que busca os Wrappeds mais vistos no Supabase.
+ * Fica dentro de um <Suspense> próprio para fazer streaming independente.
+ */
 async function MostViewedList() {
   const wrappeds = await getMostViewedWrappeds(6);
 
@@ -46,6 +50,10 @@ async function MostViewedList() {
   );
 }
 
+/*
+ * Server Component assíncrono que busca os Wrappeds mais reagidos no Supabase.
+ * Fica dentro de um segundo <Suspense> independente na Home.
+ */
 async function MostReactedList() {
   const wrappeds = await getMostReactedWrappeds(4);
 
@@ -87,6 +95,9 @@ async function MostReactedList() {
   );
 }
 
+/*
+ * Página inicial (/) — Server Component com formulário client-side e duas listas em streaming.
+ */
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-[#E9F1FA] text-slate-900">

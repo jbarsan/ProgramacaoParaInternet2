@@ -6,6 +6,10 @@ import { fetchGitHubProfileData, GitHubNotFoundError } from "@/lib/github";
 import { calculateWrappedMetrics } from "@/lib/metrics";
 import { getWrappedByUsername, upsertWrapped } from "@/lib/wrapped";
 
+/*
+ * Carrega a capa do usuário: busca no Supabase primeiro e, se ainda não existir,
+ * consulta o GitHub, calcula as métricas e persiste no banco.
+ */
 async function CapaContent({
   params,
 }: {
@@ -19,9 +23,11 @@ async function CapaContent({
     try {
       ghData = await fetchGitHubProfileData(usuario);
     } catch (err) {
+      // Usuário inexistente no GitHub (404) aciona a página not-found.tsx
       if (err instanceof GitHubNotFoundError) {
         notFound();
       }
+      // Outros erros (403/429/rede) propagam para o error.tsx
       throw err;
     }
     const metrics = calculateWrappedMetrics(
@@ -48,9 +54,7 @@ async function CapaContent({
       </p>
       <h1 className="mt-1 text-3xl font-bold text-slate-900">{data.name}</h1>
       <p className="text-sm text-slate-500">@{data.username}</p>
-      {data.bio && (
-        <p className="mt-3 text-sm text-slate-600">{data.bio}</p>
-      )}
+      {data.bio && <p className="mt-3 text-sm text-slate-600">{data.bio}</p>}
 
       <div className="mt-8 flex flex-col gap-3">
         <Link
@@ -73,6 +77,10 @@ async function CapaContent({
   );
 }
 
+/*
+ * Página de capa (/[usuario]).
+ * Isola a leitura de params dentro de <Suspense> para compatibilidade com cacheComponents.
+ */
 export default function UsuarioCapaPage({
   params,
 }: {

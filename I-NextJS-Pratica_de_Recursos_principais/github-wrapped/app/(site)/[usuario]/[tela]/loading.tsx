@@ -1,3 +1,7 @@
+/*
+ * Skeleton automático exibido dentro do StoryShell durante a transição
+ * ou carregamento assíncrono de uma tela da retrospectiva.
+ */
 export default function TelaLoading() {
   return (
     <div className="flex animate-pulse flex-col justify-between gap-7">

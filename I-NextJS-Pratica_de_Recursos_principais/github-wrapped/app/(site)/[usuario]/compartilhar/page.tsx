@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+/*
+ * Conteúdo da página completa de compartilhamento (/usuario/compartilhar).
+ */
 async function CompartilharContent({
   params,
 }: {
@@ -34,6 +37,9 @@ async function CompartilharContent({
   );
 }
 
+/*
+ * Rota completa de compartilhamento (usada em acesso direto ou reload).
+ */
 export default function CompartilharPage({
   params,
 }: {

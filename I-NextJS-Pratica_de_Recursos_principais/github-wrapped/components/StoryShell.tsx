@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { useEffect, useState, type ReactNode } from "react";
 
+// Ordem fixa das 5 telas da retrospectiva
 export const STORY_SCREENS = [
   "numeros",
   "linguagens",
@@ -15,6 +16,11 @@ export const STORY_SCREENS = [
 const STORY_DURATION_MS = 6000;
 const TICK_MS = 100;
 
+/*
+ * Shell persistente do player de stories (Client Component).
+ * Fica montado dentro do layout de /[usuario]/[tela] para que a barra de progresso
+ * e o estado de pausa não desmontem ao navegar entre as telas.
+ */
 export function StoryShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const params = useParams<{ usuario: string; tela: string }>();
@@ -31,6 +37,7 @@ export function StoryShell({ children }: { children: ReactNode }) {
       : null;
 
   const [paused, setPaused] = useState(false);
+  // Guarda a qual tela pertence o contador atual, reiniciando automaticamente ao trocar de tela
   const [tickState, setTickState] = useState<{ screen: string; ms: number }>({
     screen: tela,
     ms: 0,
@@ -41,7 +48,7 @@ export function StoryShell({ children }: { children: ReactNode }) {
     ? Math.min(100, (elapsedMs / STORY_DURATION_MS) * 100)
     : 100;
 
-  // Avanço automático com useRouter
+  // Incrementa o progresso a cada 100ms enquanto o player não estiver pausado
   useEffect(() => {
     if (paused || !nextScreen || !usuario) return;
 
@@ -56,14 +63,14 @@ export function StoryShell({ children }: { children: ReactNode }) {
     return () => clearInterval(timer);
   }, [paused, nextScreen, tela, usuario]);
 
-  // Dispara navegação quando o tempo da tela atual completa
+  // Avança automaticamente para a próxima tela usando useRouter ao completar 6s
   useEffect(() => {
     if (!paused && nextScreen && usuario && elapsedMs >= STORY_DURATION_MS) {
       router.push(`/${usuario}/${nextScreen}`);
     }
   }, [elapsedMs, nextScreen, paused, router, usuario]);
 
-  // Navegação por setas do teclado (ArrowLeft / ArrowRight)
+  // Atalhos de teclado: setas direita/esquerda para navegar e Espaço para pausar
   useEffect(() => {
     function handleKeyDown(e: KeyboardEvent) {
       const target = e.target as HTMLElement | null;
@@ -99,7 +106,7 @@ export function StoryShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-screen flex-col items-center justify-center bg-[#E9F1FA] px-4 py-8 text-slate-900">
       <div className="flex w-full max-w-md flex-col overflow-hidden rounded-3xl bg-white shadow-lg ring-1 ring-[#00ABE4]/15">
-        {/* Barra de progresso persistente */}
+        {/* Barra de progresso persistente no topo do player */}
         <div className="bg-gradient-to-r from-[#00ABE4] to-[#008ec0] px-5 pt-4 pb-3 text-white">
           <div className="grid grid-cols-5 gap-1.5">
             {STORY_SCREENS.map((screen, index) => {
@@ -148,7 +155,7 @@ export function StoryShell({ children }: { children: ReactNode }) {
           </div>
         </div>
 
-        {/* Conteúdo da tela ativa */}
+        {/* Conteúdo da tela ativa injetado via children */}
         <div className="flex-1 p-7">{children}</div>
       </div>
 

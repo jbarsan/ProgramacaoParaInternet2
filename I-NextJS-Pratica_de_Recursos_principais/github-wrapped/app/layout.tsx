@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
 
+// Fontes otimizadas e auto-hospedadas pelo Next.js durante o build
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -12,6 +13,7 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+// Metadados globais aplicados a todas as rotas (com template dinâmico de título)
 export const metadata: Metadata = {
   title: {
     default: "GitHub Wrapped",
@@ -21,6 +23,9 @@ export const metadata: Metadata = {
     "Transforme sua atividade pública no GitHub em uma retrospectiva interativa em estilo stories.",
 };
 
+/*
+ * Layout raiz obrigatório do App Router: define <html>, <body>, idioma e fontes.
+ */
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html

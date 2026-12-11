@@ -1,3 +1,4 @@
+import { cacheLife, cacheTag } from "next/cache";
 import { createServerSupabaseClient } from "./supabase";
 import type { WrappedMetrics } from "./metrics";
 
@@ -20,12 +21,20 @@ export interface ReactionCounts {
   total: number;
 }
 
+/*
+ * Busca no Supabase o Wrapped salvo para um usuário e ano específicos.
+ * Usa 'use cache' com a tag 'wrapped-<usuario>' para leitura rápida sem reconsultar o banco.
+ */
 export async function getWrappedByUsername(
   username: string,
   year = new Date().getFullYear()
 ): Promise<WrappedRecord | null> {
-  const supabase = createServerSupabaseClient();
+  "use cache";
   const normalized = username.trim().toLowerCase();
+  cacheLife("hours");
+  cacheTag(`wrapped-${normalized}`);
+
+  const supabase = createServerSupabaseClient();
 
   const { data, error } = await supabase
     .from("wrapped")
@@ -41,6 +50,9 @@ export async function getWrappedByUsername(
   return data as WrappedRecord | null;
 }
 
+/*
+ * Insere ou atualiza (upsert) um Wrapped na tabela 'wrapped' usando a chave única (username, year).
+ */
 export async function upsertWrapped(
   metrics: WrappedMetrics
 ): Promise<WrappedRecord> {
@@ -68,9 +80,22 @@ export async function upsertWrapped(
   return data as WrappedRecord;
 }
 
+/*
+ * Conta as reações ('fogo', 'palmas', 'uau') associadas a um Wrapped.
+ * Compartilha a tag 'wrapped-<usuario>' para ser invalidada quando alguém reage.
+ */
 export async function getReactionCounts(
-  wrappedId: string
+  wrappedId: string,
+  username?: string
 ): Promise<ReactionCounts> {
+  "use cache";
+  cacheLife("minutes");
+  if (username) {
+    cacheTag(`wrapped-${username.trim().toLowerCase()}`, `reactions-${wrappedId}`);
+  } else {
+    cacheTag(`reactions-${wrappedId}`);
+  }
+
   const supabase = createServerSupabaseClient();
   const { data, error } = await supabase
     .from("reactions")
@@ -92,6 +117,9 @@ export async function getReactionCounts(
   return counts;
 }
 
+/*
+ * Registra uma nova reação na tabela 'reactions' para o Wrapped informado.
+ */
 export async function addReaction(
   wrappedId: string,
   kind: ReactionKind
@@ -107,6 +135,9 @@ export async function addReaction(
   }
 }
 
+/*
+ * Incrementa o contador de visualizações de forma atômica via função RPC 'increment_views'.
+ */
 export async function incrementWrappedViews(wrappedId: string): Promise<void> {
   const supabase = createServerSupabaseClient();
   const { error } = await supabase.rpc("increment_views", { w: wrappedId });
@@ -115,9 +146,17 @@ export async function incrementWrappedViews(wrappedId: string): Promise<void> {
   }
 }
 
+/*
+ * Retorna os Wrappeds mais vistos, ordenados por 'views' decrescente.
+ * Cacheado com a tag 'ranking' e vida útil de minutos.
+ */
 export async function getMostViewedWrappeds(
   limit = 6
 ): Promise<WrappedRecord[]> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("ranking");
+
   const supabase = createServerSupabaseClient();
   const { data, error } = await supabase
     .from("wrapped")
@@ -132,9 +171,17 @@ export async function getMostViewedWrappeds(
   return (data ?? []) as WrappedRecord[];
 }
 
+/*
+ * Retorna os Wrappeds com maior total de reações agregadas.
+ * Cacheado com a tag 'ranking' e vida útil de minutos.
+ */
 export async function getMostReactedWrappeds(
   limit = 6
 ): Promise<Array<WrappedRecord & { reactionTotal: number }>> {
+  "use cache";
+  cacheLife("minutes");
+  cacheTag("ranking");
+
   const supabase = createServerSupabaseClient();
   const [{ data: wrappeds, error: wErr }, { data: reactions, error: rErr }] =
     await Promise.all([

@@ -2,6 +2,10 @@
 
 import Link from "next/link";
 
+/*
+ * Error Boundary da rota /[usuario] (precisa ser Client Component).
+ * Captura falhas de API/limite de taxa e oferece reset() para tentar novamente.
+ */
 export default function UsuarioError({
   error,
   reset,

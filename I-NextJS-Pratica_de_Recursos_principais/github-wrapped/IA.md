@@ -108,3 +108,15 @@ Este arquivo registra o que foi gerado em cada etapa do **GitHub Wrapped** e **p
 ### Por que o Next.js resolve assim
 - **`notFound()` + `not-found.tsx`:** Diferente de exceções genéricas, `notFound()` sinaliza ao Next.js para responder com status 404 sem acionar o *Error Boundary* de falha técnica (`error.tsx`).
 - **`error.tsx` precisa ser `'use client'`:** Ele envolve a rota em um `React ErrorBoundary` no navegador, permitindo capturar erros de renderização/fetch no servidor e tentar recuperar o segmento via `reset()` sem perder o layout pai.
+
+---
+
+## Etapa 8 — Sistema de Cache
+
+### O que foi gerado
+- `lib/github.ts`: `fetchGitHubProfileData` agora usa `'use cache'`, `cacheLife("hours")` e `cacheTag('github-' + usuario, 'wrapped-' + usuario)`.
+- `lib/wrapped.ts`: `getWrappedByUsername`, `getReactionCounts`, `getMostViewedWrappeds` e `getMostReactedWrappeds` passaram a usar `'use cache'`, `cacheLife` (`"hours"` / `"minutes"`) e `cacheTag` (`'wrapped-' + usuario`, `'ranking'`).
+
+### Por que o Next.js resolve assim
+- **Cache explícito (`'use cache'`):** Ao contrário de versões anteriores em que `fetch` tinha cache implícito, o Next.js 16 exige `'use cache'` para cachear funções/componentes (inclusive consultas diretas ao Supabase que não usam `fetch`).
+- **Promoção automática no build:** Como todas as leituras de `/` e `/ranking` passaram a usar `'use cache'` com `cacheLife("minutes")` (sem `cookies()` ou `headers()`), o `next build` passou a exibir `Revalidate: 1m, Expire: 1h` para essas rotas, mantendo o desempenho estático com atualização periódica e invalidação por tag.

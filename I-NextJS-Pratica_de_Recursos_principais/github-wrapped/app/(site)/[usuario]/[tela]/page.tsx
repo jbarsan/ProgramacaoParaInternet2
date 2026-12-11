@@ -12,6 +12,10 @@ import {
 
 const TELAS = ["numeros", "linguagens", "destaque", "ritmo", "resumo"] as const;
 
+/*
+ * Server Component que carrega os dados da retrospectiva e renderiza
+ * o conteúdo correspondente à tela ativa ('numeros', 'linguagens', 'destaque', 'ritmo' ou 'resumo').
+ */
 async function TelaContent({
   params,
 }: {
@@ -19,12 +23,15 @@ async function TelaContent({
 }) {
   const { usuario, tela } = await params;
   const idx = TELAS.indexOf(tela as (typeof TELAS)[number]);
+
+  // Se o segmento [tela] não for uma das 5 telas válidas, exibe 404
   if (idx === -1) {
     notFound();
   }
   const prev = idx > 0 ? TELAS[idx - 1] : null;
   const next = idx >= 0 && idx < TELAS.length - 1 ? TELAS[idx + 1] : null;
 
+  // Tenta ler do banco primeiro; se não existir ainda, busca do GitHub e persiste
   let record = await getWrappedByUsername(usuario);
   if (!record) {
     let ghData;
@@ -45,8 +52,9 @@ async function TelaContent({
   }
 
   const { data } = record;
+  // As reações só precisam ser carregadas na última tela (resumo)
   const reactionCounts =
-    tela === "resumo" ? await getReactionCounts(record.id) : null;
+    tela === "resumo" ? await getReactionCounts(record.id, data.username) : null;
 
   return (
     <div className="flex flex-col justify-between gap-7">
@@ -274,6 +282,9 @@ async function TelaContent({
   );
 }
 
+/*
+ * Rota dinâmica /[usuario]/[tela] com <Suspense> envolvendo o acesso a params.
+ */
 export default function TelaPage({
   params,
 }: {

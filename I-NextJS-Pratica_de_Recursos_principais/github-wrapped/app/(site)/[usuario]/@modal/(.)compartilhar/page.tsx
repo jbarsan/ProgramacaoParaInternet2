@@ -1,6 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
+/*
+ * Conteúdo do modal interceptado de compartilhamento.
+ */
 async function CompartilharModalContent({
   params,
 }: {
@@ -37,6 +40,10 @@ async function CompartilharModalContent({
   );
 }
 
+/*
+ * Intercepting route (.)compartilhar dentro do slot @modal.
+ * Intercepta navegações client-side para /[usuario]/compartilhar e exibe um modal.
+ */
 export default function CompartilharModal({
   params,
 }: {

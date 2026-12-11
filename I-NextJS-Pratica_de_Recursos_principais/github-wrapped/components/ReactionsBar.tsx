@@ -12,6 +12,10 @@ const REACTION_ITEMS: Array<{
   { kind: "uau", emoji: "🤯", label: "Uau" },
 ];
 
+/*
+ * Barra de reações exibida na tela de Resumo.
+ * Será conectada à Server Action 'reagir' via useActionState na Etapa 9.
+ */
 export function ReactionsBar({
   counts,
 }: {

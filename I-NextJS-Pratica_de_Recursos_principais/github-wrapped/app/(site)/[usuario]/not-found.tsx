@@ -1,5 +1,8 @@
 import Link from "next/link";
 
+/*
+ * Página 404 específica do segmento /[usuario], exibida quando notFound() é chamado.
+ */
 export default function UsuarioNotFound() {
   return (
     <main className="flex min-h-screen items-center justify-center bg-[#E9F1FA] px-6 py-12 text-slate-900">

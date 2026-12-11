@@ -45,6 +45,6 @@ Aplicação web que transforma a atividade pública de um usuário do GitHub em 
 | 5 | Tratamento de Erros | `app/(site)/[usuario]/not-found.tsx`, `app/(site)/[usuario]/error.tsx`, `app/(site)/[usuario]/[tela]/error.tsx`, `app/(site)/[usuario]/page.tsx` (`notFound()`), `app/(site)/[usuario]/[tela]/page.tsx` (`notFound()`) | Concluído |
 | 6 | Server Components | `app/(site)/page.tsx`, `app/(site)/ranking/page.tsx`, `app/(site)/[usuario]/page.tsx`, `app/(site)/[usuario]/[tela]/page.tsx`, `components/GenerateForm.tsx`, `components/ReactionsBar.tsx`, `components/StoryShell.tsx` | Concluído |
 | 7 | Busca de Dados | `lib/github.ts`, `lib/supabase.ts`, `lib/metrics.ts`, `lib/wrapped.ts` | Concluído |
-| 8 | Sistema de Cache | `lib/github.ts`, `lib/wrapped.ts` (`'use cache'`, `cacheLife`, `cacheTag`) | Planejado |
+| 8 | Sistema de Cache | `lib/github.ts`, `lib/wrapped.ts` (`'use cache'`, `cacheLife`, `cacheTag`) | Concluído |
 | 9 | Server Actions | `lib/actions.ts` (`gerarWrapped`, `reagir`, `atualizarWrapped`, `updateTag`), `components/ReactionsBar.tsx` (`useActionState`) | Planejado |
 | 10 | API Routes | `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts` | Planejado |

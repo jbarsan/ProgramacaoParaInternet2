@@ -7,6 +7,9 @@ import {
   getMostViewedWrappeds,
 } from "@/lib/wrapped";
 
+/*
+ * Lista os 10 Wrappeds mais vistos diretamente do Supabase (via cache).
+ */
 async function MostViewedSection() {
   const items = await getMostViewedWrappeds(10);
 
@@ -53,6 +56,9 @@ async function MostViewedSection() {
   );
 }
 
+/*
+ * Lista os 10 Wrappeds com mais reações diretamente do Supabase (via cache).
+ */
 async function MostReactedSection() {
   const items = await getMostReactedWrappeds(10);
 
@@ -99,6 +105,9 @@ async function MostReactedSection() {
   );
 }
 
+/*
+ * Página de Ranking (/ranking) com dois <Suspense> independentes para streaming paralelo.
+ */
 export default function RankingPage() {
   return (
     <main className="min-h-screen bg-[#E9F1FA] text-slate-900">

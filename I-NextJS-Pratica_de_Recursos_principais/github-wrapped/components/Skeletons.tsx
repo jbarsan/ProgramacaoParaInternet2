@@ -1,3 +1,6 @@
+/*
+ * Skeleton reutilizável para fallbacks de <Suspense> nas listas da Home e do Ranking.
+ */
 export function ListSkeleton({ rows = 4 }: { rows?: number }) {
   return (
     <div className="flex animate-pulse flex-col gap-3">

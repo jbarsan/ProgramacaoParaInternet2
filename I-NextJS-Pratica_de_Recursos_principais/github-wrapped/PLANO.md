@@ -101,12 +101,12 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 
 ## Etapa 8 — Sistema de Cache
 **Requisito:** `'use cache'` + `cacheLife` + `cacheTag` nas chamadas ao GitHub e no ranking.
-- [ ] Aplicar `'use cache'`, `cacheLife(...)` e `cacheTag('wrapped-' + usuario)` / `cacheTag('ranking')` nas funções de leitura em `lib/github.ts` e `lib/wrapped.ts`.
-- [ ] Garantir que nenhuma função com `'use cache'` leia `cookies()` ou `headers()`.
-- **Teste:** Rodar `npm run build` e verificar logs/comportamento de cache entre requisições repetidas.
+- [x] Aplicar `'use cache'`, `cacheLife(...)` e `cacheTag('wrapped-' + usuario)` / `cacheTag('ranking')` nas funções de leitura em `lib/github.ts` e `lib/wrapped.ts`.
+- [x] Garantir que nenhuma função com `'use cache'` leia `cookies()` ou `headers()`.
+- **Teste:** `npm run build` e `npm run lint` passaram sem erros; `/` e `/ranking` passaram a ser pré-renderizados com `Revalidate: 1m, Expire: 1h`.
 
 **Aprendizado:**
-> *(A preencher ao concluir a etapa)*
+> No Next.js 16 (`cacheComponents: true`), a diretiva `'use cache'` torna explícito o que deve ser armazenado em cache. Combinada com `cacheLife('minutes' | 'hours')` e `cacheTag(...)`, o framework inclusive promove rotas como `/` e `/ranking` a estáticas com revalidação automática (`1m` / `1h`), mantendo o controle fino para invalidação sob demanda via `updateTag` nas Server Actions.
 
 ---
 
