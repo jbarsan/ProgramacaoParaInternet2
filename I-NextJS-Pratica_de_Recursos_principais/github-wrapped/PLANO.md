@@ -112,13 +112,13 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 
 ## Etapa 9 — Server Actions
 **Requisito:** `gerarWrapped` (salva no banco e redireciona) e `reagir` (com `useActionState` e estado pendente), além de `atualizarWrapped`; validar a entrada; chamar `updateTag` depois de salvar.
-- [ ] Implementar `gerarWrapped`, `reagir` e `atualizarWrapped` em `lib/actions.ts` (`'use server'`).
-- [ ] Validar `username` e `kind` (`fogo`, `palmas`, `uau`), salvar no Supabase, chamar `updateTag('wrapped-' + usuario)` e `updateTag('ranking')`, e usar `redirect()` em `gerarWrapped`.
-- [ ] Conectar `ReactionsBar.tsx` com `useActionState` e estado `isPending`.
-- **Teste:** Gerar um Wrapped pela Home, reagir no Resumo e clicar em Atualizar para confirmar invalidação imediata do cache.
+- [x] Implementar `gerarWrapped`, `reagir` e `atualizarWrapped` em `lib/actions.ts` (`'use server'`).
+- [x] Validar `username` e `kind` (`fogo`, `palmas`, `uau`), salvar no Supabase, chamar `updateTag('wrapped-' + usuario)` e `updateTag('ranking')`, e usar `redirect()` fora de `try/catch` em `gerarWrapped`.
+- [x] Conectar `GenerateForm.tsx`, `ReactionsBar.tsx` e `RefreshButton.tsx` com `useActionState` e estado `isPending`.
+- **Teste:** `npm run build` e `npm run lint` passaram sem erros.
 
 **Aprendizado:**
-> *(A preencher ao concluir a etapa)*
+> Server Actions (`'use server'`) permitem que `<form action={formAction}>` envie dados direto para funções no servidor sem criar endpoints manuais. Com `useActionState` do React 19, o cliente recebe `isPending` e erros validados automaticamente. Após gravar no banco, `updateTag(...)` expira o cache imediatamente (padrão *read-your-own-writes*) antes da próxima renderização — e `redirect()` deve ficar fora de `try/catch` porque o Next.js usa uma exceção interna (`NEXT_REDIRECT`) para redirecionar.
 
 ---
 

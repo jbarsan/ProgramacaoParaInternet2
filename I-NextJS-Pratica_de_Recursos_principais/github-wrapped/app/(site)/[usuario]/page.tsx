@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import { RefreshButton } from "@/components/RefreshButton";
 import { fetchGitHubProfileData, GitHubNotFoundError } from "@/lib/github";
 import { calculateWrappedMetrics } from "@/lib/metrics";
 import { getWrappedByUsername, upsertWrapped } from "@/lib/wrapped";
@@ -69,6 +70,7 @@ async function CapaContent({
         >
           Compartilhar
         </Link>
+        <RefreshButton username={data.username} />
         <Link href="/" className="mt-2 text-xs text-slate-500 hover:underline">
           Voltar para Home
         </Link>

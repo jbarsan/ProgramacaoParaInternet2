@@ -120,3 +120,16 @@ Este arquivo registra o que foi gerado em cada etapa do **GitHub Wrapped** e **p
 ### Por que o Next.js resolve assim
 - **Cache explícito (`'use cache'`):** Ao contrário de versões anteriores em que `fetch` tinha cache implícito, o Next.js 16 exige `'use cache'` para cachear funções/componentes (inclusive consultas diretas ao Supabase que não usam `fetch`).
 - **Promoção automática no build:** Como todas as leituras de `/` e `/ranking` passaram a usar `'use cache'` com `cacheLife("minutes")` (sem `cookies()` ou `headers()`), o `next build` passou a exibir `Revalidate: 1m, Expire: 1h` para essas rotas, mantendo o desempenho estático com atualização periódica e invalidação por tag.
+
+---
+
+## Etapa 9 — Server Actions
+
+### O que foi gerado
+- `lib/actions.ts` (`'use server'`): `gerarWrapped`, `reagir` e `atualizarWrapped`, com validação de entrada (`parseUsername`, `VALID_KINDS`), persistência no Supabase, `updateTag` e `redirect`.
+- `components/GenerateForm.tsx`, `components/ReactionsBar.tsx` e `components/RefreshButton.tsx`: conectados às Server Actions via `useActionState`, exibindo `isPending` e mensagens de erro.
+
+### Por que o Next.js resolve assim
+- **RPC transparente via `<form action>`:** O Next.js gera endpoints internos para funções `'use server'` e serializa o `FormData` automaticamente.
+- **`updateTag` para *read-your-own-writes*:** No Next.js 16, `updateTag` só pode ser chamado dentro de Server Actions e expira imediatamente a tag para que a própria resposta da action já re-renderize os dados atualizados (como a contagem de reações).
+- **`redirect()` fora de `try/catch`:** No App Router, `redirect()` lança um erro especial de controle de fluxo; capturá-lo dentro de `try/catch` impediria o redirecionamento.
