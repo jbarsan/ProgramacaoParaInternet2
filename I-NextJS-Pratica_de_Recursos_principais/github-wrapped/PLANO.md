@@ -54,14 +54,14 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 
 ## Etapa 4 — Busca de Dados (GitHub + Supabase no Servidor)
 **Requisito:** Funções em `lib/` que chamam a API do GitHub e o banco no servidor; o token nunca chega ao navegador.
-- [ ] Criar `lib/supabase.ts` usando `@supabase/supabase-js` com `SUPABASE_SECRET_KEY` (sem dependência de `cookies()`).
-- [ ] Criar `lib/github.ts` consultando `/users/{usuario}`, `/users/{usuario}/repos?per_page=100` e `/users/{usuario}/events/public?per_page=100` com `Authorization: Bearer ${process.env.GITHUB_TOKEN}`.
-- [ ] Criar `lib/metrics.ts` para calcular: números do ano, top 5 linguagens, repositório destaque e ritmo (dia da semana e faixa de horário nos últimos 30 dias / até 300 eventos).
-- [ ] Criar `lib/wrapped.ts` para ler/salvar retrospectivas e reações no Supabase.
-- **Teste:** Testar busca de um usuário real (ex: `octocat` ou usuário do aluno) e verificar persistência na tabela `wrapped`.
+- [x] Criar `lib/supabase.ts` usando `@supabase/supabase-js` com `SUPABASE_SECRET_KEY` (sem dependência de `cookies()`).
+- [x] Criar `lib/github.ts` consultando `/users/{usuario}`, `/users/{usuario}/repos?per_page=100` e `/users/{usuario}/events/public?per_page=100` (até 300 eventos) com `Authorization: Bearer ${process.env.GITHUB_TOKEN}`.
+- [x] Criar `lib/metrics.ts` para calcular: números do ano, top 5 linguagens, repositório destaque e ritmo (dia da semana e faixa de horário nos últimos 30 dias / até 300 eventos).
+- [x] Criar `lib/wrapped.ts` para ler/salvar retrospectivas e reações no Supabase.
+- **Teste:** `npm run build`, `npm run lint` e teste em Node.js validaram a consulta à API do GitHub (`/users/octocat` → 200) e a conexão com a tabela `wrapped` no Supabase.
 
 **Aprendizado:**
-> *(A preencher ao concluir a etapa)*
+> Centralizar as chamadas externas e de banco em `lib/` (módulos server-only) garante que `GITHUB_TOKEN` e `SUPABASE_SECRET_KEY` nunca entrem no bundle do cliente. Além disso, o cliente do Supabase foi configurado com `persistSession: false` e sem ler `cookies()`, preparando o terreno para o uso de `'use cache'` na Etapa 8.
 
 ---
 

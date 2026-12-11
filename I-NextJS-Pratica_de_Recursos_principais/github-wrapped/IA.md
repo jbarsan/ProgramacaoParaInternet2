@@ -53,3 +53,17 @@ Este arquivo registra o que foi gerado em cada etapa do **GitHub Wrapped** e **p
 ### Por que o Next.js resolve assim
 - **`<Link>` vs `useRouter`:** `<Link>` é ideal para navegação declarativa acionada por clique do usuário e aproveita o *prefetching* automático do App Router (com `partialPrefetching: true` habilitado no `next.config.ts`). Já `useRouter()` (`next/navigation`) é necessário para navegação imperativa disparada por efeitos colaterais no cliente — como timers (`setInterval`) e listeners globais de teclado (`keydown`).
 - **Soft navigation:** Tanto `<Link>` quanto `router.push()` realizam *soft navigation*: o Next.js busca apenas o payload RSC do novo segmento `[tela]`, mantendo o `StoryShell` no layout montado sem recarregar o documento.
+
+---
+
+## Etapa 4 — Busca de Dados (GitHub + Supabase no Servidor)
+
+### O que foi gerado
+- `lib/supabase.ts`: factory `createServerSupabaseClient()` usando `SUPABASE_URL` e `SUPABASE_SECRET_KEY` com `persistSession: false`.
+- `lib/github.ts`: `fetchGitHubProfileData(username)` buscando perfil, repositórios (`per_page=100`) e até 3 páginas de eventos públicos (`300` eventos) em paralelo via `Promise.all`, além de erros tipados (`GitHubNotFoundError`, `GitHubApiError`).
+- `lib/metrics.ts`: `calculateWrappedMetrics()` calculando números do ano, top 5 linguagens, repositório destaque e ritmo (dia da semana e faixa de horário).
+- `lib/wrapped.ts`: funções CRUD e ranking (`getWrappedByUsername`, `upsertWrapped`, `getReactionCounts`, `addReaction`, `incrementWrappedViews`, `getMostViewedWrappeds`, `getMostReactedWrappeds`).
+
+### Por que o Next.js resolve assim
+- **Segurança no servidor:** Módulos em `lib/` importados apenas por Server Components, Server Actions e Route Handlers rodam exclusivamente no servidor Node.js. Nenhum segredo (`GITHUB_TOKEN`, `SUPABASE_SECRET_KEY`) é serializado para o cliente.
+- **Cliente Supabase sem `cookies()`:** Como `cacheComponents: true` proíbe leitura de `cookies()` ou `headers()` dentro de escopos `'use cache'`, usar `@supabase/supabase-js` diretamente com `persistSession: false` permite que futuras funções cacheadas consultem o banco sem erro de compilação.
