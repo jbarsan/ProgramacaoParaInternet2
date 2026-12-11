@@ -1,0 +1,50 @@
+# GitHub Wrapped — Next.js 16 + Supabase
+
+Aplicação web que transforma a atividade pública de um usuário do GitHub em uma retrospectiva interativa no estilo *stories*, com persistência no Supabase e link público compartilhável.
+
+## Como rodar localmente
+
+1. Acesse a pasta do projeto:
+   ```bash
+   cd github-wrapped
+   ```
+2. Instale as dependências (quando autorizado):
+   ```bash
+   npm install
+   ```
+3. Configure o arquivo `.env` na raiz de `github-wrapped/` com as variáveis listadas abaixo.
+4. Execute o script `supabase/schema.sql` no SQL Editor do seu projeto Supabase.
+5. Inicie o servidor de desenvolvimento:
+   ```bash
+   npm run dev
+   ```
+6. Acesse [http://localhost:3000](http://localhost:3000).
+
+## Variáveis de ambiente necessárias (`.env`)
+
+| Variável | Onde roda | Descrição |
+| --- | --- | --- |
+| `GITHUB_TOKEN` | Apenas servidor | Personal Access Token do GitHub (5.000 req/h) |
+| `SUPABASE_URL` | Apenas servidor | URL do projeto no Supabase |
+| `SUPABASE_PUBLISHABLE_KEY` | Apenas servidor | Chave pública do Supabase |
+| `SUPABASE_SECRET_KEY` | Apenas servidor | Chave secreta do Supabase (escrita com bypass de RLS) |
+| `SUPABASE_JWKS_URL` | Apenas servidor | Endpoint JWKS do Supabase |
+| `NEXT_PUBLIC_SUPABASE_URL` | Servidor e cliente | URL pública do Supabase |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | Servidor e cliente | Chave pública exposta ao cliente (quando necessário) |
+
+> **Importante:** `GITHUB_TOKEN` e `SUPABASE_SECRET_KEY` nunca devem receber o prefixo `NEXT_PUBLIC_`.
+
+## Requisito → Arquivo(s) (10 recursos do Next.js 16)
+
+| # | Recurso | Arquivo(s) | Status |
+| --- | --- | --- | --- |
+| 1 | Sistema de Roteamento | `app/(site)/page.tsx`, `app/(site)/ranking/page.tsx`, `app/(site)/[usuario]/layout.tsx`, `app/(site)/[usuario]/page.tsx`, `app/(site)/[usuario]/compartilhar/page.tsx`, `app/(site)/[usuario]/@modal/default.tsx`, `app/(site)/[usuario]/@modal/(.)compartilhar/page.tsx`, `app/(site)/[usuario]/[tela]/page.tsx` | Concluído |
+| 2 | Sistema de Layouts | `app/layout.tsx`, `app/(site)/[usuario]/layout.tsx`, `app/(site)/[usuario]/[tela]/layout.tsx` | Planejado |
+| 3 | Sistema de Navegação | `components/StoryPlayer.tsx` (`useRouter`), `app/(site)/[usuario]/page.tsx` (`<Link>`), `app/(site)/page.tsx` (`<Link>`) | Planejado |
+| 4 | Loading e Streaming | `app/(site)/[usuario]/[tela]/loading.tsx`, `app/(site)/page.tsx` (`<Suspense>`), `app/(site)/ranking/page.tsx` (`<Suspense>`) | Planejado |
+| 5 | Tratamento de Erros | `app/(site)/[usuario]/not-found.tsx`, `app/(site)/[usuario]/[tela]/error.tsx` | Planejado |
+| 6 | Server Components | `app/(site)/page.tsx`, `app/(site)/ranking/page.tsx`, `app/(site)/[usuario]/page.tsx`, `app/(site)/[usuario]/[tela]/page.tsx` | Planejado |
+| 7 | Busca de Dados | `lib/github.ts`, `lib/supabase.ts`, `lib/metrics.ts`, `lib/wrapped.ts` | Planejado |
+| 8 | Sistema de Cache | `lib/github.ts`, `lib/wrapped.ts` (`'use cache'`, `cacheLife`, `cacheTag`) | Planejado |
+| 9 | Server Actions | `lib/actions.ts` (`gerarWrapped`, `reagir`, `atualizarWrapped`, `updateTag`), `components/ReactionsBar.tsx` (`useActionState`) | Planejado |
+| 10 | API Routes | `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts` | Planejado |

@@ -1,0 +1,132 @@
+# Plano de Desenvolvimento — GitHub Wrapped (Next.js 16 + Supabase)
+
+Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, alinhadas aos **10 recursos macro do Next.js 16** definidos em [REQUISITOS.md](./REQUISITOS.md). Cada etapa deve ser implementada, executada e testada antes de avançar para a próxima.
+
+**Identidade visual:** Tons de azul e branco — Azul claro (`#E9F1FA`), azul brilhante (`#00ABE4`) e branco (`#FFFFFF`).
+
+---
+
+## Etapa 0 — Ambiente, Chaves, Banco de Dados e Dependências
+- [x] Criar `.env` com `GITHUB_TOKEN`, `SUPABASE_URL`, `SUPABASE_PUBLISHABLE_KEY`, `SUPABASE_SECRET_KEY`, `SUPABASE_JWKS_URL`, `NEXT_PUBLIC_SUPABASE_URL` e `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`.
+- [x] Testar conectividade das chaves do GitHub (`api.github.com/rate_limit`) e do Supabase (`/rest/v1/`).
+- [x] Criar `supabase/schema.sql` com as tabelas `wrapped`, `reactions`, políticas RLS e função `increment_views`.
+- [x] Executar `supabase/schema.sql` no SQL Editor do Supabase (ou via API/CLI autorizado). *(Observação: adicionados os `GRANT`s de schema/tabelas no `supabase/schema.sql` para liberar acesso via PostgREST).*
+- [x] Instalar `@supabase/supabase-js` (mediante autorização do usuário).
+
+**Aprendizado:**
+> As chaves privadas (`GITHUB_TOKEN` e `SUPABASE_SECRET_KEY`) nunca usam o prefixo `NEXT_PUBLIC_` para que o Next.js não as exponha no bundle do navegador. O `next.config.ts` já vem com `cacheComponents: true`, habilitando o modelo de cache do Next.js 16.
+
+---
+
+## Etapa 1 — Sistema de Roteamento
+**Requisito:** Rotas estáticas (`/`, `/ranking`), dinâmicas (`/[usuario]`, `/[usuario]/[tela]`), um route group `(site)` e uma intercepting route `@modal/(.)compartilhar` que abre "Compartilhar" como modal (mantendo `/[usuario]/compartilhar` como página completa).
+- [x] Criar route group `app/(site)/` com `page.tsx` (`/`) e `ranking/page.tsx` (`/ranking`).
+- [x] Criar `app/(site)/[usuario]/layout.tsx` (recebendo o slot `@modal`), `page.tsx` (capa), `compartilhar/page.tsx` (página completa) e `@modal/default.tsx` + `@modal/(.)compartilhar/page.tsx` (modal interceptado).
+- [x] Criar `app/(site)/[usuario]/[tela]/page.tsx` para as 5 telas da retrospectiva (`numeros`, `linguagens`, `destaque`, `ritmo`, `resumo`).
+- **Teste:** `npm run build` validou todas as rotas estáticas (`○`) e parciais (`◐`), incluindo `/[usuario]/(.)compartilhar`.
+
+**Aprendizado:**
+> No Next.js 16 com `cacheComponents: true`, `params` é uma `Promise` considerada dado de runtime. Ler `await params` diretamente no topo de uma rota dinâmica sem `<Suspense>` bloqueia o prerender e falha o `next build`. Isolar a leitura de `params` em um subcomponente dentro de `<Suspense>` ativa o Partial Prerendering (`◐`). Já o route group `(site)` organiza URLs sem afetar o caminho, e `@modal/(.)compartilhar` intercepta a navegação client-side enquanto mantém `/[usuario]/compartilhar` acessível diretamente.
+
+---
+
+## Etapa 2 — Sistema de Layouts
+**Requisito:** Layout raiz com `metadata` e `next/font`; layout do player em `app/(site)/[usuario]/[tela]/layout.tsx` que persiste entre as telas (barra de progresso não remonta ao trocar `[tela]`).
+- [ ] Configurar `app/layout.tsx` com `metadata` do GitHub Wrapped, `next/font/google` e tema em tons de azul e branco (`#E9F1FA`, `#00ABE4`, `#FFFFFF`) em `app/globals.css`.
+- [ ] Criar `app/(site)/[usuario]/[tela]/layout.tsx` renderizando o shell persistente do player de stories (barra de progresso e controles).
+- **Teste:** Trocar entre as 5 telas e confirmar que o estado da barra de progresso no layout não reseta/remonta.
+
+**Aprendizado:**
+> *(A preencher ao concluir a etapa)*
+
+---
+
+## Etapa 3 — Sistema de Navegação
+**Requisito:** `<Link>` entre as telas; `useRouter` para o avanço automático (timer) e atalhos de teclado (setas esquerda/direita) no player de stories.
+- [ ] Implementar o componente Client `'use client'` do player (`components/StoryPlayer.tsx`) com barra de progresso animada, avanço automático a cada `N` segundos (ex: 6s), clique nas bordas e setas `ArrowRight` / `ArrowLeft` usando `useRouter`.
+- [ ] Conectar botões e capa com `<Link>` para navegação declarativa com prefetching.
+- **Teste:** Avançar e voltar telas com clique, setas do teclado e aguardar o avanço automático.
+
+**Aprendizado:**
+> *(A preencher ao concluir a etapa)*
+
+---
+
+## Etapa 4 — Busca de Dados (GitHub + Supabase no Servidor)
+**Requisito:** Funções em `lib/` que chamam a API do GitHub e o banco no servidor; o token nunca chega ao navegador.
+- [ ] Criar `lib/supabase.ts` usando `@supabase/supabase-js` com `SUPABASE_SECRET_KEY` (sem dependência de `cookies()`).
+- [ ] Criar `lib/github.ts` consultando `/users/{usuario}`, `/users/{usuario}/repos?per_page=100` e `/users/{usuario}/events/public?per_page=100` com `Authorization: Bearer ${process.env.GITHUB_TOKEN}`.
+- [ ] Criar `lib/metrics.ts` para calcular: números do ano, top 5 linguagens, repositório destaque e ritmo (dia da semana e faixa de horário nos últimos 30 dias / até 300 eventos).
+- [ ] Criar `lib/wrapped.ts` para ler/salvar retrospectivas e reações no Supabase.
+- **Teste:** Testar busca de um usuário real (ex: `octocat` ou usuário do aluno) e verificar persistência na tabela `wrapped`.
+
+**Aprendizado:**
+> *(A preencher ao concluir a etapa)*
+
+---
+
+## Etapa 5 — Server Components
+**Requisito:** Toda busca de dados em Server Components; `'use client'` apenas no player, nas reações e no formulário.
+- [ ] Refatorar Home (`/`), Ranking (`/ranking`), Capa (`/[usuario]`) e Telas (`/[usuario]/[tela]`) para buscar dados diretamente em Server Components.
+- [ ] Isolar interatividade em Client Components pequenos (`GenerateForm.tsx`, `StoryPlayer.tsx`, `ReactionsBar.tsx`, `RefreshButton.tsx`).
+- **Teste:** Inspecionar bundle/network no navegador e confirmar zero chamadas diretas do client para GitHub ou Supabase.
+
+**Aprendizado:**
+> *(A preencher ao concluir a etapa)*
+
+---
+
+## Etapa 6 — Loading e Streaming
+**Requisito:** `loading.tsx` nas telas da retrospectiva; ao menos dois `<Suspense>` independentes na Home ou no Ranking.
+- [ ] Criar `app/(site)/[usuario]/[tela]/loading.tsx` com skeleton no estilo stories.
+- [ ] Na Home (`/`) e/ou no Ranking (`/ranking`), separar seções assíncronas (ex: "Mais vistos" e "Mais reagidos") em componentes distintos envolvidos por `<Suspense>` independentes.
+- **Teste:** Simular latência nas consultas e observar o streaming progressivo da Home/Ranking e o skeleton das telas.
+
+**Aprendizado:**
+> *(A preencher ao concluir a etapa)*
+
+---
+
+## Etapa 7 — Tratamento de Erros
+**Requisito:** `notFound()` com `not-found.tsx` próprio para usuário inexistente; `error.tsx` com "Tentar de novo" para falha ou limite da API (403/429).
+- [ ] Criar `app/(site)/[usuario]/not-found.tsx` amigável e acionar `notFound()` quando o GitHub retornar 404 ou o Wrapped não existir.
+- [ ] Criar `app/(site)/[usuario]/[tela]/error.tsx` (`'use client'`) exibindo mensagem clara e botão "Tentar de novo" (`reset()`).
+- **Teste:** Acessar usuário inexistente (`/usuario-que-nao-existe-xyz123`) e simular erro de API para validar `error.tsx`.
+
+**Aprendizado:**
+> *(A preencher ao concluir a etapa)*
+
+---
+
+## Etapa 8 — Sistema de Cache
+**Requisito:** `'use cache'` + `cacheLife` + `cacheTag` nas chamadas ao GitHub e no ranking.
+- [ ] Aplicar `'use cache'`, `cacheLife(...)` e `cacheTag('wrapped-' + usuario)` / `cacheTag('ranking')` nas funções de leitura em `lib/github.ts` e `lib/wrapped.ts`.
+- [ ] Garantir que nenhuma função com `'use cache'` leia `cookies()` ou `headers()`.
+- **Teste:** Rodar `npm run build` e verificar logs/comportamento de cache entre requisições repetidas.
+
+**Aprendizado:**
+> *(A preencher ao concluir a etapa)*
+
+---
+
+## Etapa 9 — Server Actions
+**Requisito:** `gerarWrapped` (salva no banco e redireciona) e `reagir` (com `useActionState` e estado pendente), além de `atualizarWrapped`; validar a entrada; chamar `updateTag` depois de salvar.
+- [ ] Implementar `gerarWrapped`, `reagir` e `atualizarWrapped` em `lib/actions.ts` (`'use server'`).
+- [ ] Validar `username` e `kind` (`fogo`, `palmas`, `uau`), salvar no Supabase, chamar `updateTag('wrapped-' + usuario)` e `updateTag('ranking')`, e usar `redirect()` em `gerarWrapped`.
+- [ ] Conectar `ReactionsBar.tsx` com `useActionState` e estado `isPending`.
+- **Teste:** Gerar um Wrapped pela Home, reagir no Resumo e clicar em Atualizar para confirmar invalidação imediata do cache.
+
+**Aprendizado:**
+> *(A preencher ao concluir a etapa)*
+
+---
+
+## Etapa 10 — API Routes e Finalização
+**Requisito:** `GET /api/wrapped/[usuario]` devolve o JSON salvo (404 se não existir); `POST /api/wrapped/[usuario]/view` registra uma visualização.
+- [ ] Criar `app/api/wrapped/[usuario]/route.ts` (`GET`) retornando `200` com JSON ou `404`.
+- [ ] Criar `app/api/wrapped/[usuario]/view/route.ts` (`POST`) chamando `increment_views` no Supabase.
+- [ ] Disparar `POST /api/wrapped/[usuario]/view` ao abrir a capa/stories e atualizar `README.md` e `IA.md`.
+- **Teste:** Testar `curl` nos endpoints `GET` e `POST`, rodar `npm run lint` e `npm run build`.
+
+**Aprendizado:**
+> *(A preencher ao concluir a etapa)*
