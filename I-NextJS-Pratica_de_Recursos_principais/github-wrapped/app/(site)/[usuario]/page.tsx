@@ -1,5 +1,9 @@
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { fetchGitHubProfileData } from "@/lib/github";
+import { calculateWrappedMetrics } from "@/lib/metrics";
+import { getWrappedByUsername, upsertWrapped } from "@/lib/wrapped";
 
 async function CapaContent({
   params,
@@ -7,29 +11,50 @@ async function CapaContent({
   params: Promise<{ usuario: string }>;
 }) {
   const { usuario } = await params;
+  let record = await getWrappedByUsername(usuario);
+
+  if (!record) {
+    const ghData = await fetchGitHubProfileData(usuario);
+    const metrics = calculateWrappedMetrics(
+      ghData.user,
+      ghData.repos,
+      ghData.events
+    );
+    record = await upsertWrapped(metrics);
+  }
+
+  const { data } = record;
 
   return (
     <div className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-sm">
-      <p className="text-xs font-semibold uppercase tracking-widest text-[#00ABE4]">
-        GitHub Wrapped 2026
+      <Image
+        src={data.avatarUrl}
+        alt={data.name}
+        width={96}
+        height={96}
+        className="mx-auto rounded-full ring-4 ring-[#E9F1FA]"
+      />
+      <p className="mt-4 text-xs font-semibold uppercase tracking-widest text-[#00ABE4]">
+        GitHub Wrapped {data.year}
       </p>
-      <h1 className="mt-2 text-3xl font-bold">@{usuario}</h1>
-      <p className="mt-2 text-sm text-slate-600">
-        Capa da retrospectiva (rota dinâmica <code>/[usuario]</code>).
-      </p>
+      <h1 className="mt-1 text-3xl font-bold text-slate-900">{data.name}</h1>
+      <p className="text-sm text-slate-500">@{data.username}</p>
+      {data.bio && (
+        <p className="mt-3 text-sm text-slate-600">{data.bio}</p>
+      )}
 
       <div className="mt-8 flex flex-col gap-3">
         <Link
-          href={`/${usuario}/numeros`}
+          href={`/${data.username}/numeros`}
           className="rounded-full bg-[#00ABE4] px-6 py-3 font-semibold text-white transition hover:opacity-90"
         >
           Começar
         </Link>
         <Link
-          href={`/${usuario}/compartilhar`}
+          href={`/${data.username}/compartilhar`}
           className="rounded-full border border-[#00ABE4] px-6 py-3 text-sm font-semibold text-[#00ABE4] transition hover:bg-[#E9F1FA]"
         >
-          Compartilhar (abre modal)
+          Compartilhar
         </Link>
         <Link href="/" className="mt-2 text-xs text-slate-500 hover:underline">
           Voltar para Home
@@ -48,8 +73,8 @@ export default function UsuarioCapaPage({
     <main className="flex min-h-screen items-center justify-center bg-[#E9F1FA] px-6 py-12 text-slate-900">
       <Suspense
         fallback={
-          <div className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-sm">
-            Carregando capa...
+          <div className="w-full max-w-md rounded-3xl bg-white p-8 text-center text-sm text-slate-500 shadow-sm">
+            Carregando retrospectiva...
           </div>
         }
       >

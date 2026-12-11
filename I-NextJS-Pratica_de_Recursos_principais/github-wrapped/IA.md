@@ -67,3 +67,31 @@ Este arquivo registra o que foi gerado em cada etapa do **GitHub Wrapped** e **p
 ### Por que o Next.js resolve assim
 - **Segurança no servidor:** Módulos em `lib/` importados apenas por Server Components, Server Actions e Route Handlers rodam exclusivamente no servidor Node.js. Nenhum segredo (`GITHUB_TOKEN`, `SUPABASE_SECRET_KEY`) é serializado para o cliente.
 - **Cliente Supabase sem `cookies()`:** Como `cacheComponents: true` proíbe leitura de `cookies()` ou `headers()` dentro de escopos `'use cache'`, usar `@supabase/supabase-js` diretamente com `persistSession: false` permite que futuras funções cacheadas consultem o banco sem erro de compilação.
+
+---
+
+## Etapa 5 — Server Components
+
+### O que foi gerado
+- `components/GenerateForm.tsx` (`'use client'`): formulário da Home com validação básica do nome de usuário.
+- `components/ReactionsBar.tsx` (`'use client'`): exibição das reações (`fogo`, `palmas`, `uau`).
+- `app/(site)/page.tsx`, `app/(site)/ranking/page.tsx`, `app/(site)/[usuario]/page.tsx` e `app/(site)/[usuario]/[tela]/page.tsx`: convertidos para buscar dados reais do Supabase e do GitHub diretamente no servidor.
+- `next.config.ts`: adicionado `images.remotePatterns` para `avatars.githubusercontent.com` com `next/image`.
+
+### Por que o Next.js resolve assim
+- **Server Components por padrão:** Componentes sem `'use client'` executam apenas no servidor, podem ser `async`, acessam variáveis de ambiente privadas (`GITHUB_TOKEN`, `SUPABASE_SECRET_KEY`) com segurança e não aumentam o JavaScript enviado ao navegador.
+- **Leaf Client Components:** Ao empurrar `'use client'` apenas para as "folhas" interativas (`GenerateForm`, `StoryShell`, `ReactionsBar`), o Next.js mantém o restante da árvore renderizada no servidor.
+- **Partial Prerender (`◐`) automático:** Quando `/` e `/ranking` passaram a consultar o banco dentro de `<Suspense>`, o `next build` gerou automaticamente uma casca estática com streaming para as listas dinâmicas.
+
+---
+
+## Etapa 6 — Loading e Streaming
+
+### O que foi gerado
+- `app/(site)/[usuario]/[tela]/loading.tsx`: skeleton animado (`animate-pulse`) no formato do card de stories.
+- `components/Skeletons.tsx`: componente `ListSkeleton` reutilizado nos fallbacks da Home e do Ranking.
+- `app/(site)/page.tsx` e `app/(site)/ranking/page.tsx`: cada página possui dois `<Suspense>` independentes (`MostViewedList` / `MostReactedList` na Home; `MostViewedSection` / `MostReactedSection` no Ranking).
+
+### Por que o Next.js resolve assim
+- **`loading.tsx`:** O Next.js envolve automaticamente o `page.tsx` do segmento em um `<Suspense fallback={<Loading />}>`. Como o `StoryShell` está no `layout.tsx` acima, ele permanece visível e estável enquanto apenas o miolo da tela exibe o skeleton.
+- **`<Suspense>` independentes:** Em vez de bloquear toda a página até a consulta mais lenta terminar, cada `<Suspense>` faz streaming do próprio HTML assim que sua `Promise` resolve no servidor.

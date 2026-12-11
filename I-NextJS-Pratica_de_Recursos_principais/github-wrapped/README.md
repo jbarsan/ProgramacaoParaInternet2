@@ -41,9 +41,9 @@ Aplicação web que transforma a atividade pública de um usuário do GitHub em 
 | 1 | Sistema de Roteamento | `app/(site)/page.tsx`, `app/(site)/ranking/page.tsx`, `app/(site)/[usuario]/layout.tsx`, `app/(site)/[usuario]/page.tsx`, `app/(site)/[usuario]/compartilhar/page.tsx`, `app/(site)/[usuario]/@modal/default.tsx`, `app/(site)/[usuario]/@modal/(.)compartilhar/page.tsx`, `app/(site)/[usuario]/[tela]/page.tsx` | Concluído |
 | 2 | Sistema de Layouts | `app/layout.tsx`, `app/globals.css`, `app/(site)/[usuario]/layout.tsx`, `app/(site)/[usuario]/[tela]/layout.tsx`, `components/StoryShell.tsx` | Concluído |
 | 3 | Sistema de Navegação | `components/StoryShell.tsx` (`useRouter`, `<Link>`), `app/(site)/[usuario]/page.tsx` (`<Link>`), `app/(site)/[usuario]/[tela]/page.tsx` (`<Link>`), `app/(site)/page.tsx` (`<Link>`) | Concluído |
-| 4 | Loading e Streaming | `app/(site)/[usuario]/[tela]/loading.tsx`, `app/(site)/page.tsx` (`<Suspense>`), `app/(site)/ranking/page.tsx` (`<Suspense>`) | Planejado |
+| 4 | Loading e Streaming | `app/(site)/[usuario]/[tela]/loading.tsx`, `components/Skeletons.tsx`, `app/(site)/page.tsx` (`<Suspense>`), `app/(site)/ranking/page.tsx` (`<Suspense>`) | Concluído |
 | 5 | Tratamento de Erros | `app/(site)/[usuario]/not-found.tsx`, `app/(site)/[usuario]/[tela]/error.tsx` | Planejado |
-| 6 | Server Components | `app/(site)/page.tsx`, `app/(site)/ranking/page.tsx`, `app/(site)/[usuario]/page.tsx`, `app/(site)/[usuario]/[tela]/page.tsx` | Planejado |
+| 6 | Server Components | `app/(site)/page.tsx`, `app/(site)/ranking/page.tsx`, `app/(site)/[usuario]/page.tsx`, `app/(site)/[usuario]/[tela]/page.tsx`, `components/GenerateForm.tsx`, `components/ReactionsBar.tsx`, `components/StoryShell.tsx` | Concluído |
 | 7 | Busca de Dados | `lib/github.ts`, `lib/supabase.ts`, `lib/metrics.ts`, `lib/wrapped.ts` | Concluído |
 | 8 | Sistema de Cache | `lib/github.ts`, `lib/wrapped.ts` (`'use cache'`, `cacheLife`, `cacheTag`) | Planejado |
 | 9 | Server Actions | `lib/actions.ts` (`gerarWrapped`, `reagir`, `atualizarWrapped`, `updateTag`), `components/ReactionsBar.tsx` (`useActionState`) | Planejado |

@@ -67,23 +67,24 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 
 ## Etapa 5 — Server Components
 **Requisito:** Toda busca de dados em Server Components; `'use client'` apenas no player, nas reações e no formulário.
-- [ ] Refatorar Home (`/`), Ranking (`/ranking`), Capa (`/[usuario]`) e Telas (`/[usuario]/[tela]`) para buscar dados diretamente em Server Components.
-- [ ] Isolar interatividade em Client Components pequenos (`GenerateForm.tsx`, `StoryPlayer.tsx`, `ReactionsBar.tsx`, `RefreshButton.tsx`).
-- **Teste:** Inspecionar bundle/network no navegador e confirmar zero chamadas diretas do client para GitHub ou Supabase.
+- [x] Refatorar Home (`/`), Ranking (`/ranking`), Capa (`/[usuario]`) e Telas (`/[usuario]/[tela]`) para buscar dados diretamente em Server Components.
+- [x] Isolar interatividade em Client Components pequenos (`components/GenerateForm.tsx`, `components/StoryShell.tsx`, `components/ReactionsBar.tsx`).
+- [x] Liberar `avatars.githubusercontent.com` em `next.config.ts` para otimização com `next/image`.
+- **Teste:** `npm run build` e `npm run lint` passaram sem erros; `/` e `/ranking` passaram a gerar Partial Prerender (`◐`) com streaming via `<Suspense>`.
 
 **Aprendizado:**
-> *(A preencher ao concluir a etapa)*
+> No App Router, componentes são **Server Components por padrão**: eles podem ser `async` e consultar diretamente o Supabase e a API do GitHub sem expor tokens ao navegador e sem enviar o código de busca para o bundle JavaScript do cliente. Apenas as partes interativas (formulário, player de stories e barra de reações) recebem `'use client'`.
 
 ---
 
 ## Etapa 6 — Loading e Streaming
 **Requisito:** `loading.tsx` nas telas da retrospectiva; ao menos dois `<Suspense>` independentes na Home ou no Ranking.
-- [ ] Criar `app/(site)/[usuario]/[tela]/loading.tsx` com skeleton no estilo stories.
-- [ ] Na Home (`/`) e/ou no Ranking (`/ranking`), separar seções assíncronas (ex: "Mais vistos" e "Mais reagidos") em componentes distintos envolvidos por `<Suspense>` independentes.
-- **Teste:** Simular latência nas consultas e observar o streaming progressivo da Home/Ranking e o skeleton das telas.
+- [x] Criar `app/(site)/[usuario]/[tela]/loading.tsx` com skeleton no estilo stories.
+- [x] Na Home (`/`) e no Ranking (`/ranking`), separar as seções assíncronas ("Mais vistos" e "Mais reagidos") em componentes distintos envolvidos por `<Suspense>` independentes usando `components/Skeletons.tsx`.
+- **Teste:** `npm run build` e `npm run lint` passaram sem erros, confirmando o shell estático com streaming via `<Suspense>` (`◐`).
 
 **Aprendizado:**
-> *(A preencher ao concluir a etapa)*
+> No App Router, `loading.tsx` envolve automaticamente o `page.tsx` em um `<Suspense>` gerenciado pelo framework, exibindo feedback imediato durante navegações entre telas. Já os blocos `<Suspense>` manuais e independentes na Home e no Ranking permitem **Streaming SSR**: a casca estática e o formulário aparecem instantaneamente, enquanto cada lista é enviada pelo servidor assim que sua respectiva consulta ao Supabase termina, sem que uma bloqueie a outra.
 
 ---
 

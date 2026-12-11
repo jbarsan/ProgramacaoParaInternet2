@@ -1,17 +1,104 @@
+import Image from "next/image";
 import Link from "next/link";
+import { Suspense } from "react";
+import { GenerateForm } from "@/components/GenerateForm";
+import { ListSkeleton } from "@/components/Skeletons";
+import { getMostReactedWrappeds, getMostViewedWrappeds } from "@/lib/wrapped";
+
+async function MostViewedList() {
+  const wrappeds = await getMostViewedWrappeds(6);
+
+  if (wrappeds.length === 0) {
+    return (
+      <p className="text-sm text-slate-500">
+        Nenhum Wrapped gerado ainda. Seja o primeiro!
+      </p>
+    );
+  }
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {wrappeds.map((item) => (
+        <Link
+          key={item.id}
+          href={`/${item.username}`}
+          className="flex items-center justify-between rounded-2xl border border-slate-100 bg-[#E9F1FA]/50 p-4 transition hover:border-[#00ABE4]/40 hover:bg-[#E9F1FA]"
+        >
+          <div className="flex items-center gap-3">
+            <Image
+              src={item.data.avatarUrl}
+              alt={item.data.name}
+              width={40}
+              height={40}
+              className="rounded-full ring-2 ring-white"
+            />
+            <div>
+              <p className="font-semibold text-slate-900">{item.data.name}</p>
+              <p className="text-xs text-slate-500">@{item.username}</p>
+            </div>
+          </div>
+          <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#00ABE4]">
+            {item.views} views
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+async function MostReactedList() {
+  const wrappeds = await getMostReactedWrappeds(4);
+
+  if (wrappeds.length === 0) {
+    return (
+      <p className="text-sm text-slate-500">
+        Nenhuma reação registrada ainda.
+      </p>
+    );
+  }
+
+  return (
+    <div className="grid gap-3 sm:grid-cols-2">
+      {wrappeds.map((item) => (
+        <Link
+          key={item.id}
+          href={`/${item.username}`}
+          className="flex items-center justify-between rounded-2xl border border-slate-100 bg-[#E9F1FA]/50 p-4 transition hover:border-[#00ABE4]/40 hover:bg-[#E9F1FA]"
+        >
+          <div className="flex items-center gap-3">
+            <Image
+              src={item.data.avatarUrl}
+              alt={item.data.name}
+              width={40}
+              height={40}
+              className="rounded-full ring-2 ring-white"
+            />
+            <div>
+              <p className="font-semibold text-slate-900">{item.data.name}</p>
+              <p className="text-xs text-slate-500">@{item.username}</p>
+            </div>
+          </div>
+          <span className="rounded-full bg-white px-3 py-1 text-xs font-semibold text-[#00ABE4]">
+            {item.reactionTotal} reações
+          </span>
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 export default function HomePage() {
   return (
     <main className="min-h-screen bg-[#E9F1FA] text-slate-900">
-      <div className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-16">
+      <div className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-14">
         <header className="flex items-center justify-between">
           <span className="text-xl font-bold tracking-tight text-[#00ABE4]">
             GitHub Wrapped
           </span>
-          <nav className="flex gap-4 text-sm font-medium">
+          <nav className="flex gap-3 text-sm font-medium">
             <Link
               href="/ranking"
-              className="rounded-full bg-white px-4 py-2 text-slate-700 shadow-sm transition hover:text-[#00ABE4]"
+              className="rounded-full bg-white px-4 py-2 text-slate-700 shadow-xs transition hover:text-[#00ABE4]"
             >
               Ranking
             </Link>
@@ -19,27 +106,52 @@ export default function HomePage() {
         </header>
 
         <section className="rounded-3xl bg-white p-8 shadow-sm">
-          <h1 className="text-3xl font-bold tracking-tight text-slate-900">
-            Sua retrospectiva do GitHub em estilo stories
+          <span className="inline-block rounded-full bg-[#E9F1FA] px-3 py-1 text-xs font-semibold text-[#00ABE4]">
+            Retrospectiva 2026
+          </span>
+          <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
+            Sua atividade no GitHub em formato de stories
           </h1>
           <p className="mt-2 text-slate-600">
-            Etapa 1 (Roteamento): rotas estáticas, dinâmicas, route group{" "}
-            <code>(site)</code> e intercepting route configuradas.
+            Digite um usuário do GitHub para gerar sua retrospectiva pública,
+            descobrir suas linguagens favoritas e compartilhar o resultado.
           </p>
-          <div className="mt-6 flex flex-wrap gap-3">
-            <Link
-              href="/octocat"
-              className="rounded-full bg-[#00ABE4] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
-            >
-              Ver exemplo: /octocat
-            </Link>
+
+          <GenerateForm />
+        </section>
+
+        <section className="rounded-3xl bg-white p-8 shadow-sm">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-slate-900">
+              Wrappeds mais vistos
+            </h2>
             <Link
               href="/ranking"
-              className="rounded-full border border-[#00ABE4] px-5 py-2.5 text-sm font-semibold text-[#00ABE4] transition hover:bg-[#E9F1FA]"
+              className="text-sm font-semibold text-[#00ABE4] hover:underline"
             >
-              Ir para /ranking
+              Ver ranking completo →
             </Link>
           </div>
+          <Suspense fallback={<ListSkeleton rows={4} />}>
+            <MostViewedList />
+          </Suspense>
+        </section>
+
+        <section className="rounded-3xl bg-white p-8 shadow-sm">
+          <div className="mb-4 flex items-center justify-between">
+            <h2 className="text-lg font-bold text-slate-900">
+              Wrappeds mais reagidos
+            </h2>
+            <Link
+              href="/ranking"
+              className="text-sm font-semibold text-[#00ABE4] hover:underline"
+            >
+              Ver ranking completo →
+            </Link>
+          </div>
+          <Suspense fallback={<ListSkeleton rows={4} />}>
+            <MostReactedList />
+          </Suspense>
         </section>
       </div>
     </main>
