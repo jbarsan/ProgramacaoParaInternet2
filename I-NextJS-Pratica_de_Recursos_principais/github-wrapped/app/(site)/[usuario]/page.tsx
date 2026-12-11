@@ -1,7 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { fetchGitHubProfileData } from "@/lib/github";
+import { fetchGitHubProfileData, GitHubNotFoundError } from "@/lib/github";
 import { calculateWrappedMetrics } from "@/lib/metrics";
 import { getWrappedByUsername, upsertWrapped } from "@/lib/wrapped";
 
@@ -14,7 +15,15 @@ async function CapaContent({
   let record = await getWrappedByUsername(usuario);
 
   if (!record) {
-    const ghData = await fetchGitHubProfileData(usuario);
+    let ghData;
+    try {
+      ghData = await fetchGitHubProfileData(usuario);
+    } catch (err) {
+      if (err instanceof GitHubNotFoundError) {
+        notFound();
+      }
+      throw err;
+    }
     const metrics = calculateWrappedMetrics(
       ghData.user,
       ghData.repos,

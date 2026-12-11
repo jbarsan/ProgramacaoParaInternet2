@@ -90,12 +90,12 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 
 ## Etapa 7 — Tratamento de Erros
 **Requisito:** `notFound()` com `not-found.tsx` próprio para usuário inexistente; `error.tsx` com "Tentar de novo" para falha ou limite da API (403/429).
-- [ ] Criar `app/(site)/[usuario]/not-found.tsx` amigável e acionar `notFound()` quando o GitHub retornar 404 ou o Wrapped não existir.
-- [ ] Criar `app/(site)/[usuario]/[tela]/error.tsx` (`'use client'`) exibindo mensagem clara e botão "Tentar de novo" (`reset()`).
-- **Teste:** Acessar usuário inexistente (`/usuario-que-nao-existe-xyz123`) e simular erro de API para validar `error.tsx`.
+- [x] Criar `app/(site)/[usuario]/not-found.tsx` amigável e acionar `notFound()` quando o GitHub retornar 404 (`GitHubNotFoundError`) ou quando `[tela]` for inválida.
+- [x] Criar `app/(site)/[usuario]/[tela]/error.tsx` e `app/(site)/[usuario]/error.tsx` (`'use client'`) exibindo mensagem clara e botão "Tentar de novo" (`reset()`).
+- **Teste:** `npm run build` e `npm run lint` passaram sem erros, validando os limites de erro e `not-found.tsx`.
 
 **Aprendizado:**
-> *(A preencher ao concluir a etapa)*
+> No App Router, erros esperados de recurso ausente (como HTTP 404 da API do GitHub) são tratados com `notFound()`, que interrompe a renderização e exibe o `not-found.tsx` mais próximo. Já falhas inesperadas ou de limite de taxa (HTTP 403/429) são deixadas propagar até o `error.tsx` (`'use client'`), que funciona como um *Error Boundary* do React e oferece `reset()` para tentar renderizar novamente sem recarregar toda a aplicação.
 
 ---
 

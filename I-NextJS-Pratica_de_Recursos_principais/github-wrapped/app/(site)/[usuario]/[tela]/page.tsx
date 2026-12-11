@@ -1,7 +1,8 @@
 import Link from "next/link";
+import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ReactionsBar } from "@/components/ReactionsBar";
-import { fetchGitHubProfileData } from "@/lib/github";
+import { fetchGitHubProfileData, GitHubNotFoundError } from "@/lib/github";
 import { calculateWrappedMetrics } from "@/lib/metrics";
 import {
   getReactionCounts,
@@ -18,12 +19,23 @@ async function TelaContent({
 }) {
   const { usuario, tela } = await params;
   const idx = TELAS.indexOf(tela as (typeof TELAS)[number]);
+  if (idx === -1) {
+    notFound();
+  }
   const prev = idx > 0 ? TELAS[idx - 1] : null;
   const next = idx >= 0 && idx < TELAS.length - 1 ? TELAS[idx + 1] : null;
 
   let record = await getWrappedByUsername(usuario);
   if (!record) {
-    const ghData = await fetchGitHubProfileData(usuario);
+    let ghData;
+    try {
+      ghData = await fetchGitHubProfileData(usuario);
+    } catch (err) {
+      if (err instanceof GitHubNotFoundError) {
+        notFound();
+      }
+      throw err;
+    }
     const metrics = calculateWrappedMetrics(
       ghData.user,
       ghData.repos,

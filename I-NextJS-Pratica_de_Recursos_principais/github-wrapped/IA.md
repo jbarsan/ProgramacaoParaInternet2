@@ -95,3 +95,16 @@ Este arquivo registra o que foi gerado em cada etapa do **GitHub Wrapped** e **p
 ### Por que o Next.js resolve assim
 - **`loading.tsx`:** O Next.js envolve automaticamente o `page.tsx` do segmento em um `<Suspense fallback={<Loading />}>`. Como o `StoryShell` está no `layout.tsx` acima, ele permanece visível e estável enquanto apenas o miolo da tela exibe o skeleton.
 - **`<Suspense>` independentes:** Em vez de bloquear toda a página até a consulta mais lenta terminar, cada `<Suspense>` faz streaming do próprio HTML assim que sua `Promise` resolve no servidor.
+
+---
+
+## Etapa 7 — Tratamento de Erros
+
+### O que foi gerado
+- `app/(site)/[usuario]/not-found.tsx`: página 404 dedicada para usuário inexistente no GitHub ou tela inválida.
+- `app/(site)/[usuario]/error.tsx` e `app/(site)/[usuario]/[tela]/error.tsx` (`'use client'`): *Error Boundaries* com mensagem amigável e botão **Tentar de novo** chamando `reset()`.
+- `app/(site)/[usuario]/page.tsx` e `app/(site)/[usuario]/[tela]/page.tsx`: capturam `GitHubNotFoundError` para chamar `notFound()` e deixam `GitHubApiError` (403/429) propagar para `error.tsx`.
+
+### Por que o Next.js resolve assim
+- **`notFound()` + `not-found.tsx`:** Diferente de exceções genéricas, `notFound()` sinaliza ao Next.js para responder com status 404 sem acionar o *Error Boundary* de falha técnica (`error.tsx`).
+- **`error.tsx` precisa ser `'use client'`:** Ele envolve a rota em um `React ErrorBoundary` no navegador, permitindo capturar erros de renderização/fetch no servidor e tentar recuperar o segmento via `reset()` sem perder o layout pai.
