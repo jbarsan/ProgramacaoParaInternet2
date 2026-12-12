@@ -131,3 +131,18 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 
 **Aprendizado:**
 > Route Handlers (`route.ts`) permitem expor endpoints REST tradicionais no mesmo projeto Next.js, usando objetos padrão da Web (`Request` e `NextResponse`). Diferente das Server Actions (onde se usa `updateTag`), em Route Handlers a invalidação de cache com `'use cache'` é feita via `revalidateTag(tag, "max")`, que marca a tag para revalidação em segundo plano sem bloquear a resposta da API.
+
+---
+
+## Etapa Bônus — Login com GitHub, Avatares Otimizados e Comparação (`/vs/[a]/[b]`)
+- [x] **Login com GitHub (Supabase Auth + `proxy.ts` + `/meus-wrappeds`):**
+  - `lib/supabase-browser.ts` para iniciar o fluxo OAuth com GitHub (`signInWithOAuth`).
+  - `app/(site)/auth/callback/page.tsx` + `app/api/auth/session/route.ts` (`POST`/`DELETE`) gravando cookie HttpOnly `sb-access-token`.
+  - `proxy.ts` protegendo `/meus-wrappeds` na borda (redireciona para `/?auth=required` se não houver cookie).
+  - `app/(site)/meus-wrappeds/page.tsx` listando os Wrappeds do usuário autenticado.
+- [x] **Avatares otimizados (`next/image`):** `avatars.githubusercontent.com` liberado em `next.config.ts` (`images.remotePatterns`).
+- [x] **Comparar dois usuários (`/vs/[a]/[b]`):** `app/(site)/vs/[a]/[b]/page.tsx` e `components/CompareForm.tsx` exibindo métricas lado a lado.
+- **Teste:** `npm run build` e `npm run lint` passaram sem erros; `proxy.ts` reconhecido como `ƒ Proxy (Middleware)` e rotas `/meus-wrappeds` e `/vs/[a]/[b]` validadas.
+
+**Aprendizado:**
+> No Next.js 16, o arquivo `middleware.ts` foi substituído por `proxy.ts`, que intercepta requisições antes da renderização para proteger rotas privadas (`/meus-wrappeds`). Além disso, ler `searchParams` ou `cookies()` em Server Components sob `cacheComponents: true` exige envolvê-los em `<Suspense>` para manter a casca estática da página.

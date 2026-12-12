@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
+import { CompareForm } from "@/components/CompareForm";
 import { GenerateForm } from "@/components/GenerateForm";
 import { ListSkeleton } from "@/components/Skeletons";
 import { getMostReactedWrappeds, getMostViewedWrappeds } from "@/lib/wrapped";
@@ -96,30 +97,38 @@ async function MostReactedList() {
 }
 
 /*
+ * Banner exibido quando o proxy.ts redireciona um visitante não autenticado de /meus-wrappeds.
+ */
+async function AuthNotice({
+  searchParams,
+}: {
+  searchParams: Promise<{ auth?: string }>;
+}) {
+  const { auth } = await searchParams;
+  if (auth !== "required") return null;
+
+  return (
+    <div className="rounded-2xl border border-[#00ABE4]/30 bg-white px-5 py-3 text-sm text-slate-700 shadow-xs">
+      Faça login com sua conta do GitHub para acessar a área{" "}
+      <strong>Meus Wrappeds</strong>.
+    </div>
+  );
+}
+
+/*
  * Página inicial (/) — Server Component com formulário client-side e duas listas em streaming.
  */
-export default function HomePage() {
+export default function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ auth?: string }>;
+}) {
   return (
     <main className="min-h-screen bg-[#E9F1FA] text-slate-900">
-      <div className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-14">
-        <header className="flex items-center justify-between">
-          <div>
-            <span className="text-xl font-bold tracking-tight text-[#00ABE4]">
-              GitHub Wrapped
-            </span>
-            <p className="text-xs text-slate-500">
-              Seu ano no código, tela por tela
-            </p>
-          </div>
-          <nav className="flex gap-3 text-sm font-medium">
-            <Link
-              href="/ranking"
-              className="rounded-full bg-white px-4 py-2 text-slate-700 shadow-xs transition hover:text-[#00ABE4]"
-            >
-              Ranking
-            </Link>
-          </nav>
-        </header>
+      <div className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-10">
+        <Suspense fallback={null}>
+          <AuthNotice searchParams={searchParams} />
+        </Suspense>
 
         <section className="rounded-3xl bg-white p-8 shadow-sm">
           <span className="inline-block rounded-full bg-[#E9F1FA] px-3 py-1 text-xs font-semibold text-[#00ABE4]">
@@ -134,6 +143,17 @@ export default function HomePage() {
           </p>
 
           <GenerateForm />
+        </section>
+
+        <section className="rounded-3xl bg-white p-8 shadow-sm">
+          <h2 className="text-lg font-bold text-slate-900">
+            Comparar dois usuários
+          </h2>
+          <p className="mt-1 text-sm text-slate-600">
+            Coloque dois perfis do GitHub lado a lado para comparar repositórios,
+            seguidores e estrelas.
+          </p>
+          <CompareForm />
         </section>
 
         <section className="rounded-3xl bg-white p-8 shadow-sm">

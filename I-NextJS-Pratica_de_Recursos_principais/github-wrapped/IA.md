@@ -146,3 +146,19 @@ Este arquivo registra o que foi gerado em cada etapa do **GitHub Wrapped** e **p
 ### Por que o Next.js resolve assim
 - **Route Handlers (`app/api/.../route.ts`):** Expostos como rotas dinâmicas (`ƒ`) executadas sob demanda no servidor usando `Request` e `NextResponse`.
 - **`revalidateTag(tag, "max")` vs `updateTag(tag)`:** No Next.js 16, `updateTag` é exclusivo de Server Actions (para *read-your-own-writes*). Em Route Handlers, usa-se `revalidateTag(tag, "max")` (*stale-while-revalidate*) para atualizar o ranking e a contagem de views sem atrasar a resposta HTTP.
+
+---
+
+## Etapa Bônus — Login com GitHub, `proxy.ts`, `next/image` e `/vs/[a]/[b]`
+
+### O que foi gerado
+- `lib/supabase-browser.ts` e `components/AuthControls.tsx`: botões de login com GitHub (`signInWithOAuth`) e logout (`signOut`).
+- `app/(site)/auth/callback/page.tsx` e `app/api/auth/session/route.ts`: recebem o retorno OAuth do Supabase, validam o `access_token` no servidor e gravam um cookie HttpOnly `sb-access-token`.
+- `proxy.ts`: protege `/meus-wrappeds` redirecionando visitantes sem sessão para `/?auth=required`.
+- `app/(site)/meus-wrappeds/page.tsx`: área autenticada que lista os Wrappeds do usuário logado.
+- `app/(site)/vs/[a]/[b]/page.tsx` e `components/CompareForm.tsx`: comparação lado a lado de dois perfis do GitHub.
+- `next.config.ts`: `images.remotePatterns` liberando `avatars.githubusercontent.com` para `next/image`.
+
+### Por que o Next.js resolve assim
+- **`proxy.ts` (Next.js 16):** Substitui o antigo `middleware.ts`, executando antes do roteamento/renderização para redirecionar acessos não autenticados a `/meus-wrappeds` sem nem precisar renderizar a página protegida.
+- **Cookie HttpOnly + validação no servidor:** O navegador conclui o fluxo OAuth com o Supabase e envia o `access_token` para `/api/auth/session`, que valida com `supabase.auth.getUser(token)` e grava o cookie HttpOnly para que `proxy.ts` e Server Components autentiquem com segurança.

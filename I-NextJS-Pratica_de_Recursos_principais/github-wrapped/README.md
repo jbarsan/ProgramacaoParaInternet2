@@ -49,3 +49,18 @@ Aplicação web que transforma a atividade pública de um usuário do GitHub em 
 | 8 | Sistema de Cache | `lib/github.ts`, `lib/wrapped.ts` (`'use cache'`, `cacheLife`, `cacheTag`) | Concluído |
 | 9 | Server Actions | `lib/actions.ts` (`gerarWrapped`, `reagir`, `atualizarWrapped`, `updateTag`), `components/GenerateForm.tsx`, `components/ReactionsBar.tsx`, `components/RefreshButton.tsx` (`useActionState`) | Concluído |
 | 10 | API Routes | `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts`, `components/ViewTracker.tsx` | Concluído |
+
+## Bônus implementados
+
+- **Login com GitHub + Área "Meus Wrappeds":**
+  - `proxy.ts` protege `/meus-wrappeds` redirecionando para `/?auth=required` se não houver sessão.
+  - `app/(site)/auth/callback/page.tsx` e `app/api/auth/session/route.ts` finalizam a autenticação via Supabase Auth e gravam o cookie HttpOnly `sb-access-token`.
+  - `app/(site)/meus-wrappeds/page.tsx` lista os Wrappeds do usuário autenticado.
+- **Avatares otimizados:** `next/image` com `avatars.githubusercontent.com` configurado em `next.config.ts`.
+- **Comparar dois usuários:** rota `/vs/[a]/[b]` (`app/(site)/vs/[a]/[b]/page.tsx`) e formulário na Home (`components/CompareForm.tsx`).
+
+### Como realizar o login com GitHub
+
+1. No painel do **Supabase** (*Authentication → Providers → GitHub*), ative o provedor **GitHub**, informe o **Client ID** (`GITHUB_OAUTH_CLIENT_ID`) e o **Client Secret** (`GITHUB_OAUTH_CLIENT_SECRET`), e utilize a Callback URL (`SUPABASE_OAUTH_CALLBACK_URL`) no OAuth App do GitHub.
+2. Em *Authentication → URL Configuration*, adicione `http://localhost:3000/auth/callback` (e a URL do deploy na Vercel) em **Redirect URLs**.
+3. Na Home da aplicação, clique em **Entrar com GitHub**, autorize o app no GitHub e você será redirecionado automaticamente para `/meus-wrappeds`.
