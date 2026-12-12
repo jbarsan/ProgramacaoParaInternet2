@@ -64,8 +64,9 @@ export function calculateWrappedMetrics(
   user: GitHubUser,
   repos: GitHubRepo[],
   events: GitHubEvent[],
-  year = new Date().getFullYear()
+  year?: number
 ): WrappedMetrics {
+  const targetYear = year ?? new Date().getFullYear();
   // Soma as estrelas de todos os repositórios retornados
   const totalStars = repos.reduce(
     (sum, repo) => sum + (repo.stargazers_count || 0),
@@ -134,7 +135,7 @@ export function calculateWrappedMetrics(
     avatarUrl: user.avatar_url,
     bio: user.bio,
     profileUrl: user.html_url,
-    year,
+    year: targetYear,
     numbers: {
       publicRepos: user.public_repos,
       followers: user.followers,

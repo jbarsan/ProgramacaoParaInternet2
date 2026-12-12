@@ -103,9 +103,14 @@ export default function HomePage() {
     <main className="min-h-screen bg-[#E9F1FA] text-slate-900">
       <div className="mx-auto flex max-w-4xl flex-col gap-8 px-6 py-14">
         <header className="flex items-center justify-between">
-          <span className="text-xl font-bold tracking-tight text-[#00ABE4]">
-            GitHub Wrapped
-          </span>
+          <div>
+            <span className="text-xl font-bold tracking-tight text-[#00ABE4]">
+              GitHub Wrapped
+            </span>
+            <p className="text-xs text-slate-500">
+              Seu ano no código, tela por tela
+            </p>
+          </div>
           <nav className="flex gap-3 text-sm font-medium">
             <Link
               href="/ranking"
@@ -118,7 +123,7 @@ export default function HomePage() {
 
         <section className="rounded-3xl bg-white p-8 shadow-sm">
           <span className="inline-block rounded-full bg-[#E9F1FA] px-3 py-1 text-xs font-semibold text-[#00ABE4]">
-            Retrospectiva 2026
+            Retrospectiva anual
           </span>
           <h1 className="mt-3 text-3xl font-bold tracking-tight text-slate-900">
             Sua atividade no GitHub em formato de stories

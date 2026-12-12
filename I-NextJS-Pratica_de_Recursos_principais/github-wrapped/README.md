@@ -18,6 +18,7 @@ Aplicação web que transforma a atividade pública de um usuário do GitHub em 
    ```bash
    npm run dev
    ```
+   *(Dica em ambientes Linux/IPv6 se o Node apresentar timeout ao chamar `api.github.com`: `NODE_OPTIONS=--dns-result-order=ipv4first npm run dev`)*
 6. Acesse [http://localhost:3000](http://localhost:3000).
 
 ## Variáveis de ambiente necessárias (`.env`)
@@ -47,4 +48,4 @@ Aplicação web que transforma a atividade pública de um usuário do GitHub em 
 | 7 | Busca de Dados | `lib/github.ts`, `lib/supabase.ts`, `lib/metrics.ts`, `lib/wrapped.ts` | Concluído |
 | 8 | Sistema de Cache | `lib/github.ts`, `lib/wrapped.ts` (`'use cache'`, `cacheLife`, `cacheTag`) | Concluído |
 | 9 | Server Actions | `lib/actions.ts` (`gerarWrapped`, `reagir`, `atualizarWrapped`, `updateTag`), `components/GenerateForm.tsx`, `components/ReactionsBar.tsx`, `components/RefreshButton.tsx` (`useActionState`) | Concluído |
-| 10 | API Routes | `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts` | Planejado |
+| 10 | API Routes | `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts`, `components/ViewTracker.tsx` | Concluído |

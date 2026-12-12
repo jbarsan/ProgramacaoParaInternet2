@@ -22,14 +22,41 @@ export interface ReactionCounts {
 }
 
 /*
+ * Busca direta no Supabase (sem 'use cache') para uso em API Routes que precisam
+ * refletir imediatamente gravações recentes no banco.
+ */
+export async function getWrappedByUsernameFresh(
+  username: string,
+  year?: number
+): Promise<WrappedRecord | null> {
+  const targetYear = year ?? new Date().getFullYear();
+  const supabase = createServerSupabaseClient();
+  const normalized = username.trim().toLowerCase();
+
+  const { data, error } = await supabase
+    .from("wrapped")
+    .select("*")
+    .ilike("username", normalized)
+    .eq("year", targetYear)
+    .maybeSingle();
+
+  if (error) {
+    throw new Error(`Erro ao buscar Wrapped no banco: ${error.message}`);
+  }
+
+  return data as WrappedRecord | null;
+}
+
+/*
  * Busca no Supabase o Wrapped salvo para um usuário e ano específicos.
  * Usa 'use cache' com a tag 'wrapped-<usuario>' para leitura rápida sem reconsultar o banco.
  */
 export async function getWrappedByUsername(
   username: string,
-  year = new Date().getFullYear()
+  year?: number
 ): Promise<WrappedRecord | null> {
   "use cache";
+  const targetYear = year ?? new Date().getFullYear();
   const normalized = username.trim().toLowerCase();
   cacheLife("hours");
   cacheTag(`wrapped-${normalized}`);
@@ -40,7 +67,7 @@ export async function getWrappedByUsername(
     .from("wrapped")
     .select("*")
     .ilike("username", normalized)
-    .eq("year", year)
+    .eq("year", targetYear)
     .maybeSingle();
 
   if (error) {

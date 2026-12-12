@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RefreshButton } from "@/components/RefreshButton";
+import { ViewTracker } from "@/components/ViewTracker";
 import { fetchGitHubProfileData, GitHubNotFoundError } from "@/lib/github";
 import { calculateWrappedMetrics } from "@/lib/metrics";
 import { getWrappedByUsername, upsertWrapped } from "@/lib/wrapped";
@@ -43,6 +44,7 @@ async function CapaContent({
 
   return (
     <div className="w-full max-w-md rounded-3xl bg-white p-8 text-center shadow-sm">
+      <ViewTracker username={data.username} />
       <Image
         src={data.avatarUrl}
         alt={data.name}

@@ -124,10 +124,10 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 
 ## Etapa 10 — API Routes e Finalização
 **Requisito:** `GET /api/wrapped/[usuario]` devolve o JSON salvo (404 se não existir); `POST /api/wrapped/[usuario]/view` registra uma visualização.
-- [ ] Criar `app/api/wrapped/[usuario]/route.ts` (`GET`) retornando `200` com JSON ou `404`.
-- [ ] Criar `app/api/wrapped/[usuario]/view/route.ts` (`POST`) chamando `increment_views` no Supabase.
-- [ ] Disparar `POST /api/wrapped/[usuario]/view` ao abrir a capa/stories e atualizar `README.md` e `IA.md`.
-- **Teste:** Testar `curl` nos endpoints `GET` e `POST`, rodar `npm run lint` e `npm run build`.
+- [x] Criar `app/api/wrapped/[usuario]/route.ts` (`GET`) retornando `200` com JSON ou `404`.
+- [x] Criar `app/api/wrapped/[usuario]/view/route.ts` (`POST`) chamando `incrementWrappedViews` no Supabase e `revalidateTag(..., "max")`.
+- [x] Disparar `POST /api/wrapped/[usuario]/view` via `components/ViewTracker.tsx` ao abrir a capa e atualizar `README.md` e `IA.md`.
+- **Teste:** `npm run build`, `npm run lint` e testes HTTP ponta a ponta nos endpoints `GET` e `POST` e nas rotas `/`, `/ranking`, `/octocat` e `/usuario-inexistente`.
 
 **Aprendizado:**
-> *(A preencher ao concluir a etapa)*
+> Route Handlers (`route.ts`) permitem expor endpoints REST tradicionais no mesmo projeto Next.js, usando objetos padrão da Web (`Request` e `NextResponse`). Diferente das Server Actions (onde se usa `updateTag`), em Route Handlers a invalidação de cache com `'use cache'` é feita via `revalidateTag(tag, "max")`, que marca a tag para revalidação em segundo plano sem bloquear a resposta da API.

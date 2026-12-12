@@ -133,3 +133,16 @@ Este arquivo registra o que foi gerado em cada etapa do **GitHub Wrapped** e **p
 - **RPC transparente via `<form action>`:** O Next.js gera endpoints internos para funções `'use server'` e serializa o `FormData` automaticamente.
 - **`updateTag` para *read-your-own-writes*:** No Next.js 16, `updateTag` só pode ser chamado dentro de Server Actions e expira imediatamente a tag para que a própria resposta da action já re-renderize os dados atualizados (como a contagem de reações).
 - **`redirect()` fora de `try/catch`:** No App Router, `redirect()` lança um erro especial de controle de fluxo; capturá-lo dentro de `try/catch` impediria o redirecionamento.
+
+---
+
+## Etapa 10 — API Routes e Finalização
+
+### O que foi gerado
+- `app/api/wrapped/[usuario]/route.ts` (`GET`): devolve o JSON salvo do Wrapped no Supabase ou `404` se não existir.
+- `app/api/wrapped/[usuario]/view/route.ts` (`POST`): incrementa o contador de visualizações via `incrementWrappedViews` (`increment_views` no Postgres) e revalida as tags com `revalidateTag`.
+- `components/ViewTracker.tsx`: componente client-side silencioso montado na capa para disparar `POST /api/wrapped/[usuario]/view`.
+
+### Por que o Next.js resolve assim
+- **Route Handlers (`app/api/.../route.ts`):** Expostos como rotas dinâmicas (`ƒ`) executadas sob demanda no servidor usando `Request` e `NextResponse`.
+- **`revalidateTag(tag, "max")` vs `updateTag(tag)`:** No Next.js 16, `updateTag` é exclusivo de Server Actions (para *read-your-own-writes*). Em Route Handlers, usa-se `revalidateTag(tag, "max")` (*stale-while-revalidate*) para atualizar o ranking e a contagem de views sem atrasar a resposta HTTP.
