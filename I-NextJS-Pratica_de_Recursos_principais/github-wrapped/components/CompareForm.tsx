@@ -20,16 +20,19 @@ export function CompareForm() {
   }
 
   return (
-    <form onSubmit={handleSubmit} className="mt-4 flex flex-col gap-3 sm:flex-row">
+    <form
+      onSubmit={handleSubmit}
+      className="mt-4 grid w-full gap-3 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)_auto] sm:items-center"
+    >
       <input
         type="text"
         value={userA}
         onChange={(e) => setUserA(e.target.value)}
         placeholder="Usuário A (ex: octocat)"
         required
-        className="flex-1 rounded-full border border-slate-200 bg-[#E9F1FA]/50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#00ABE4] focus:bg-white focus:outline-none"
+        className="w-full min-w-0 rounded-full border border-slate-200 bg-[#E9F1FA]/50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#00ABE4] focus:bg-white focus:outline-none"
       />
-      <span className="self-center text-xs font-bold uppercase text-[#00ABE4]">
+      <span className="text-center text-xs font-bold uppercase text-[#00ABE4]">
         vs
       </span>
       <input
@@ -38,11 +41,11 @@ export function CompareForm() {
         onChange={(e) => setUserB(e.target.value)}
         placeholder="Usuário B (ex: torvalds)"
         required
-        className="flex-1 rounded-full border border-slate-200 bg-[#E9F1FA]/50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#00ABE4] focus:bg-white focus:outline-none"
+        className="w-full min-w-0 rounded-full border border-slate-200 bg-[#E9F1FA]/50 px-4 py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:border-[#00ABE4] focus:bg-white focus:outline-none"
       />
       <button
         type="submit"
-        className="rounded-full bg-[#00ABE4] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90"
+        className="w-full shrink-0 rounded-full bg-[#00ABE4] px-5 py-2.5 text-sm font-semibold text-white transition hover:opacity-90 sm:w-auto"
       >
         Comparar
       </button>

@@ -2,7 +2,7 @@
 
 import { updateTag } from "next/cache";
 import { redirect } from "next/navigation";
-import { fetchGitHubProfileData, GitHubNotFoundError } from "./github";
+import { fetchGitHubProfileData, isGitHubNotFoundError } from "./github";
 import { calculateWrappedMetrics } from "./metrics";
 import { addReaction, upsertWrapped, type ReactionKind } from "./wrapped";
 
@@ -54,7 +54,7 @@ export async function gerarWrapped(
     updateTag(`wrapped-${normalized}`);
     updateTag("ranking");
   } catch (err) {
-    if (err instanceof GitHubNotFoundError) {
+    if (isGitHubNotFoundError(err)) {
       return { error: `Usuário "${username}" não encontrado no GitHub.` };
     }
     return {

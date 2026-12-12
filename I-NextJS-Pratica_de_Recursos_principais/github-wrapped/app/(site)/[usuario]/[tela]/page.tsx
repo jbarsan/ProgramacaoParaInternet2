@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ReactionsBar } from "@/components/ReactionsBar";
-import { fetchGitHubProfileData, GitHubNotFoundError } from "@/lib/github";
+import { fetchGitHubProfileData, isGitHubNotFoundError } from "@/lib/github";
 import { calculateWrappedMetrics } from "@/lib/metrics";
 import {
   getReactionCounts,
@@ -38,7 +38,7 @@ async function TelaContent({
     try {
       ghData = await fetchGitHubProfileData(usuario);
     } catch (err) {
-      if (err instanceof GitHubNotFoundError) {
+      if (isGitHubNotFoundError(err)) {
         notFound();
       }
       throw err;

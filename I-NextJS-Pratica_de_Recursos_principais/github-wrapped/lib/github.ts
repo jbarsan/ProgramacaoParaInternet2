@@ -33,6 +33,21 @@ export class GitHubNotFoundError extends Error {
   }
 }
 
+/*
+ * Verifica se um erro representa usuário não encontrado (404),
+ * funcionando mesmo após serialização em fronteiras 'use cache'.
+ */
+export function isGitHubNotFoundError(err: unknown): boolean {
+  if (err instanceof GitHubNotFoundError) return true;
+  if (err instanceof Error) {
+    return (
+      err.name === "GitHubNotFoundError" ||
+      err.message.includes("não encontrado no GitHub")
+    );
+  }
+  return false;
+}
+
 // Erro lançado quando a API do GitHub falha ou atinge o limite de requisições (HTTP 403/429)
 export class GitHubApiError extends Error {
   status: number;

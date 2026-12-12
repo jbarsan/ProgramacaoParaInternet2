@@ -1,8 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { fetchGitHubProfileData, GitHubNotFoundError } from "@/lib/github";
+import { CompareForm } from "@/components/CompareForm";
+import { fetchGitHubProfileData, isGitHubNotFoundError } from "@/lib/github";
 import { calculateWrappedMetrics } from "@/lib/metrics";
 import {
   getWrappedByUsername,
@@ -12,8 +12,11 @@ import {
 
 /*
  * Busca ou gera o Wrapped de um usuário para a comparação lado a lado.
+ * Retorna null quando o usuário não existe no GitHub (404).
  */
-async function loadOrCreateWrapped(username: string): Promise<WrappedRecord> {
+async function loadOrCreateWrapped(
+  username: string
+): Promise<WrappedRecord | null> {
   const existing = await getWrappedByUsername(username);
   if (existing) return existing;
 
@@ -21,8 +24,8 @@ async function loadOrCreateWrapped(username: string): Promise<WrappedRecord> {
   try {
     ghData = await fetchGitHubProfileData(username);
   } catch (err) {
-    if (err instanceof GitHubNotFoundError) {
-      notFound();
+    if (isGitHubNotFoundError(err)) {
+      return null;
     }
     throw err;
   }
@@ -36,7 +39,8 @@ async function loadOrCreateWrapped(username: string): Promise<WrappedRecord> {
 }
 
 /*
- * Exibe as métricas de dois usuários do GitHub lado a lado na rota /vs/[a]/[b].
+ * Exibe as métricas de dois usuários do GitHub lado a lado na rota /vs/[a]/[b],
+ * ou uma mensagem amigável caso algum dos perfis não exista.
  */
 async function CompareContent({
   params,
@@ -44,10 +48,50 @@ async function CompareContent({
   params: Promise<{ a: string; b: string }>;
 }) {
   const { a, b } = await params;
+  const decodedA = decodeURIComponent(a);
+  const decodedB = decodeURIComponent(b);
+
   const [left, right] = await Promise.all([
-    loadOrCreateWrapped(a),
-    loadOrCreateWrapped(b),
+    loadOrCreateWrapped(decodedA),
+    loadOrCreateWrapped(decodedB),
   ]);
+
+  if (!left || !right) {
+    const missing = [
+      !left ? `@${decodedA}` : null,
+      !right ? `@${decodedB}` : null,
+    ]
+      .filter(Boolean)
+      .join(" e ");
+
+    return (
+      <div className="mx-auto flex max-w-3xl flex-col gap-6 px-6 py-14">
+        <div className="rounded-3xl bg-white p-8 text-center shadow-sm">
+          <p className="text-xs font-semibold uppercase tracking-widest text-[#00ABE4]">
+            Usuário não encontrado
+          </p>
+          <h1 className="mt-2 text-2xl font-bold text-slate-900">
+            Não foi possível comparar
+          </h1>
+          <p className="mt-2 text-sm text-slate-600">
+            O perfil <strong>{missing}</strong> não foi encontrado no GitHub.
+            Verifique o nome de usuário e tente novamente.
+          </p>
+
+          <div className="mt-6 text-left">
+            <CompareForm />
+          </div>
+
+          <Link
+            href="/"
+            className="mt-6 inline-block text-xs font-medium text-[#00ABE4] hover:underline"
+          >
+            Voltar para Home
+          </Link>
+        </div>
+      </div>
+    );
+  }
 
   const rows: Array<{
     label: string;

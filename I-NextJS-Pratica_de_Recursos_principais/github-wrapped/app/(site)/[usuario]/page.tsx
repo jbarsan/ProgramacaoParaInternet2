@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { RefreshButton } from "@/components/RefreshButton";
 import { ViewTracker } from "@/components/ViewTracker";
-import { fetchGitHubProfileData, GitHubNotFoundError } from "@/lib/github";
+import { fetchGitHubProfileData, isGitHubNotFoundError } from "@/lib/github";
 import { calculateWrappedMetrics } from "@/lib/metrics";
 import { getWrappedByUsername, upsertWrapped } from "@/lib/wrapped";
 
@@ -26,7 +26,7 @@ async function CapaContent({
       ghData = await fetchGitHubProfileData(usuario);
     } catch (err) {
       // Usuário inexistente no GitHub (404) aciona a página not-found.tsx
-      if (err instanceof GitHubNotFoundError) {
+      if (isGitHubNotFoundError(err)) {
         notFound();
       }
       // Outros erros (403/429/rede) propagam para o error.tsx
