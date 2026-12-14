@@ -1,4 +1,4 @@
-# Plano de Desenvolvimento — GitHub Wrapped (Next.js 16 + Supabase)
+# Plano de Desenvolvimento — GitHub Wrapped (Next.js + Supabase)
 
 Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, alinhadas aos **10 recursos macro do Next.js 16** definidos em [REQUISITOS.md](./REQUISITOS.md). Cada etapa deve ser implementada, executada e testada antes de avançar para a próxima.
 
@@ -14,8 +14,7 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 - [x] Instalar `@supabase/supabase-js` (mediante autorização do usuário).
 
 **Aprendizado:**
-> As chaves privadas (`GITHUB_TOKEN` e `SUPABASE_SECRET_KEY`) nunca usam o prefixo `NEXT_PUBLIC_` para que o Next.js não as exponha no bundle do navegador. O `next.config.ts` já vem com `cacheComponents: true`, habilitando o modelo de cache do Next.js 16.
-
+> Aprendi como configurar todo o projeto Next.JS, principalmente tendo que ir buscar aprender como gerar e utilizar as secrets key do Github e principalmente do Supabase (que nunca utilizei). Essa etapa 0 (zero) foi interessante e cheia de descobertas para mim, pois pude aprender mais sobre o Supabase, que só já tinha ouvido falar.
 ---
 
 ## Etapa 1 — Sistema de Roteamento
@@ -26,7 +25,7 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 - **Teste:** `npm run build` validou todas as rotas estáticas (`○`) e parciais (`◐`), incluindo `/[usuario]/(.)compartilhar`.
 
 **Aprendizado:**
-> No Next.js 16 com `cacheComponents: true`, `params` é uma `Promise` considerada dado de runtime. Ler `await params` diretamente no topo de uma rota dinâmica sem `<Suspense>` bloqueia o prerender e falha o `next build`. Isolar a leitura de `params` em um subcomponente dentro de `<Suspense>` ativa o Partial Prerendering (`◐`). Já o route group `(site)` organiza URLs sem afetar o caminho, e `@modal/(.)compartilhar` intercepta a navegação client-side enquanto mantém `/[usuario]/compartilhar` acessível diretamente.
+> No Next.js com `cacheComponents: true`, o `params` vem como uma `Promise`, que é um valor que ainda vai chegar quando a requisição acontecer, e não algo pronto na hora do build. Se eu faço `await params` logo no começo da rota dinâmica sem `<Suspense>`, o `next build` trava o prerender porque ele não tem esse dado pronto ainda. O `<Suspense>` serve justamente para avisar ao Next.js: "espera esse dado chegar aqui dentro e mostra um fallback enquanto isso". O route group `(site)` organiza pastas sem alterar a URL. Tive dificuldades para fazer o modal de compartilhamento funcionar, precisei de pesquisar na documentação e, claro, ajuda do Genésio.
 
 ---
 
@@ -37,7 +36,7 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 - **Teste:** `npm run build` e `npm run lint` passaram sem erros, validando o layout persistente e o shell parcial.
 
 **Aprendizado:**
-> No App Router do Next.js, um `layout.tsx` envolve suas rotas filhas e **não remonta** quando apenas o segmento filho (`[tela]`) muda — apenas `{children}` é substituído. Assim, a barra de progresso no `StoryShell` preserva seu estado entre as telas. Além disso, com `cacheComponents: true`, até mesmo hooks client-side que leem parâmetros de URL dinâmicos (como `useParams()`) exigem um limite `<Suspense>` acima deles para não bloquear o prerendering.
+> Entendi que no App Router do Next.js o `layout.tsx` envolve as rotas filhas e não é recriado do zero quando só o trecho final da URL muda. O framework troca apenas o que está dentro de `{children}`. Na prática, isso foi o que manteve o estado da barra de progresso  sem alterações enquanto eu navegava entre as telas. Demorei a entender o porquê dos `useParams()`, precisam estar dentro de um `<Suspense>`. Genésio me explicou que é para não travar o prerendering na hora do build.
 
 ---
 
@@ -48,7 +47,7 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 - **Teste:** `npm run build` e `npm run lint` passaram sem erros; navegação por `<Link>` e `useRouter` validada.
 
 **Aprendizado:**
-> O Next.js combina navegação declarativa via `<Link>` (que faz *prefetch* automático das rotas visíveis e troca apenas o segmento alterado sem recarregar a página) com navegação programática via `useRouter` (`next/navigation`) em Client Components para eventos como timers e atalhos de teclado (`ArrowLeft`/`ArrowRight`). Como o `StoryShell` vive no `layout.tsx`, o estado de pausa e a barra de progresso continuam vivos durante as trocas de tela.
+> Vi como o Next.js junta dois jeitos de navegar: o `<Link>`, que já pré-carrega as rotas visíveis e troca só o pedaço da tela que mudou sem recarregar o site inteiro, e o `useRouter` (de `next/navigation`), que uso nos Client Components quando preciso disparar a troca via código, como nos atalhos de teclado (`ArrowLeft` e `ArrowRight`) (Genésio me ajudou aqui. Confesso que não estava sabendo como fazer). Como o `StoryShell` fica lá no `layout.tsx`, tanto a barra de progresso quanto o estado de pausa continuam funcionando sem resetar enquanto o usuário passa de uma tela para outra.
 
 ---
 
@@ -61,7 +60,7 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 - **Teste:** `npm run build`, `npm run lint` e teste em Node.js validaram a consulta à API do GitHub (`/users/octocat` → 200) e a conexão com a tabela `wrapped` no Supabase.
 
 **Aprendizado:**
-> Centralizar as chamadas externas e de banco em `lib/` (módulos server-only) garante que `GITHUB_TOKEN` e `SUPABASE_SECRET_KEY` nunca entrem no bundle do cliente. Além disso, o cliente do Supabase foi configurado com `persistSession: false` e sem ler `cookies()`, preparando o terreno para o uso de `'use cache'` na Etapa 8.
+> Não tenho muito o que falar dessa seção. Genésio criou o supabase.ts com os módulos que só rodam no servidor e garantiu que as chaves do `GITHUB` e do `SUPABASE` não vazassem para o código enviado ao navegador. Minha dificuldade maior foi entender como o Supabase funcionava.
 
 ---
 
@@ -73,7 +72,7 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 - **Teste:** `npm run build` e `npm run lint` passaram sem erros; `/` e `/ranking` passaram a gerar Partial Prerender (`◐`) com streaming via `<Suspense>`.
 
 **Aprendizado:**
-> No App Router, componentes são **Server Components por padrão**: eles podem ser `async` e consultar diretamente o Supabase e a API do GitHub sem expor tokens ao navegador e sem enviar o código de busca para o bundle JavaScript do cliente. Apenas as partes interativas (formulário, player de stories e barra de reações) recebem `'use client'`.
+> No App Router os componentes já nascem como Server Components por padrão. O que significa que posso escrever funções `async` direto neles para buscar dados no Supabase e na API do GitHub sem expor as chaves no navegador. Aqui eu tive que por em prática o uso do  `use client`. A parte mais difícil é entender o que deve rodar ou não no cliente (Confesso que ainda tenho dificuldades com isso).
 
 ---
 
@@ -84,7 +83,7 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 - **Teste:** `npm run build` e `npm run lint` passaram sem erros, confirmando o shell estático com streaming via `<Suspense>` (`◐`).
 
 **Aprendizado:**
-> No App Router, `loading.tsx` envolve automaticamente o `page.tsx` em um `<Suspense>` gerenciado pelo framework, exibindo feedback imediato durante navegações entre telas. Já os blocos `<Suspense>` manuais e independentes na Home e no Ranking permitem **Streaming SSR**: a casca estática e o formulário aparecem instantaneamente, enquanto cada lista é enviada pelo servidor assim que sua respectiva consulta ao Supabase termina, sem que uma bloqueie a outra.
+> Vi a diferença entre usar o arquivo `loading.tsx` e colocar blocos `<Suspense>` manuais. O `loading.tsx` envolve a página inteira automaticamente e mostra um carregamento imediato quando navego entre as rotas. Fica ótimo durante as consultas no Supabase.
 
 ---
 
@@ -95,7 +94,7 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 - **Teste:** `npm run build` e `npm run lint` passaram sem erros, validando os limites de erro e `not-found.tsx`.
 
 **Aprendizado:**
-> No App Router, erros esperados de recurso ausente (como HTTP 404 da API do GitHub) são tratados com `notFound()`, que interrompe a renderização e exibe o `not-found.tsx` mais próximo. Já falhas inesperadas ou de limite de taxa (HTTP 403/429) são deixadas propagar até o `error.tsx` (`'use client'`), que funciona como um *Error Boundary* do React e oferece `reset()` para tentar renderizar novamente sem recarregar toda a aplicação.
+> Um recurso muito interessante é o tratamento de erros do Next.js. Criar arquivos únicos de erros e depois chamá-los se aproveitando dos recursos do React é uma ideia perfeita. Estudarei mais sobre esse recurso.
 
 ---
 
@@ -106,7 +105,7 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 - **Teste:** `npm run build` e `npm run lint` passaram sem erros; `/` e `/ranking` passaram a ser pré-renderizados com `Revalidate: 1m, Expire: 1h`.
 
 **Aprendizado:**
-> No Next.js 16 (`cacheComponents: true`), a diretiva `'use cache'` torna explícito o que deve ser armazenado em cache. Combinada com `cacheLife('minutes' | 'hours')` e `cacheTag(...)`, o framework inclusive promove rotas como `/` e `/ranking` a estáticas com revalidação automática (`1m` / `1h`), mantendo o controle fino para invalidação sob demanda via `updateTag` nas Server Actions.
+> Um recurso interessante e tive que pedir ajuda ao Genésio para entender (e ainda não consegui entender por completo, sorry). Eu entendi como a diretiva `'use cache'` deixa bem claro o que eu quero guardar em cache. Juntando isso com `cacheLife('minutes' | 'hours')` e `cacheTag(...)`, o próprio framework consegue transformar rotas como `/` e `/ranking` em páginas estáticas que se atualizam sozinhas a cada 1 minuto ou 1 hora, mas ainda me dá controle para invalidar esse cache na hora que eu quiser usando `updateTag` dentro das Server Actions. 
 
 ---
 
@@ -118,8 +117,7 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 - **Teste:** `npm run build` e `npm run lint` passaram sem erros.
 
 **Aprendizado:**
-> Server Actions (`'use server'`) permitem que `<form action={formAction}>` envie dados direto para funções no servidor sem criar endpoints manuais. Com `useActionState` do React 19, o cliente recebe `isPending` e erros validados automaticamente. Após gravar no banco, `updateTag(...)` expira o cache imediatamente (padrão *read-your-own-writes*) antes da próxima renderização — e `redirect()` deve ficar fora de `try/catch` porque o Next.js usa uma exceção interna (`NEXT_REDIRECT`) para redirecionar.
-
+> Na etapa 5 eu usei o `use client`, aqui eu usei o  `'use server'`. Esa diretiva é interessante, assim como o correspondente para clientes. Eu precisei estudar mais para entender como funciona, já que nunca tinha visto ou utilizado algo do tipo. Como todo esse trabalho e o uso do framework é uma novidade para mim, preciso me aprofundar mais, tanto no `react` quanto no `next.js`, para entender direito como funciona. Por enquanto o Genésio vai fazendo para mim e eu vou lendo e procurando entender como funciona na prática.
 ---
 
 ## Etapa 10 — API Routes e Finalização
@@ -130,7 +128,7 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 - **Teste:** `npm run build`, `npm run lint` e testes HTTP ponta a ponta nos endpoints `GET` e `POST` e nas rotas `/`, `/ranking`, `/octocat` e `/usuario-inexistente`.
 
 **Aprendizado:**
-> Route Handlers (`route.ts`) permitem expor endpoints REST tradicionais no mesmo projeto Next.js, usando objetos padrão da Web (`Request` e `NextResponse`). Diferente das Server Actions (onde se usa `updateTag`), em Route Handlers a invalidação de cache com `'use cache'` é feita via `revalidateTag(tag, "max")`, que marca a tag para revalidação em segundo plano sem bloquear a resposta da API.
+> Entendi que os Route Handlers (`route.ts`) servem quando eu preciso expor endpoints REST tradicionais dentro do próprio Next.js, trabalhando com os objetos padrão da Web (`Request` e `NextResponse`). A diferença na hora de limpar o cache com `'use cache'` é que, em vez de `updateTag` (que uso nas Server Actions), aqui eu uso `revalidateTag(tag, "max")`. Isso marca a tag para atualizar em segundo plano sem segurar a resposta da requisição da API.
 
 ---
 
@@ -145,4 +143,7 @@ Este plano divide a construção do **GitHub Wrapped** em etapas incrementais, a
 - **Teste:** `npm run build` e `npm run lint` passaram sem erros; `proxy.ts` reconhecido como `ƒ Proxy (Middleware)` e rotas `/meus-wrappeds` e `/vs/[a]/[b]` validadas.
 
 **Aprendizado:**
-> No Next.js 16, o arquivo `middleware.ts` foi substituído por `proxy.ts`, que intercepta requisições antes da renderização para proteger rotas privadas (`/meus-wrappeds`). Além disso, ler `searchParams` ou `cookies()` em Server Components sob `cacheComponents: true` exige envolvê-los em `<Suspense>` para manter a casca estática da página.
+> Nessa parte eu tive que procurar entender bem como funciona o sistema de chaves (secret keys) tanto do Github quanto do supabase. Durante o desenvolvimento funcionou perfeitamente, porém, ao subir para a Vercel, a autenticação simplesmente parou de funcionar e eu tive que procurar entender o que estava acontecendo. Descobri que as configurações no supabase e no github auth precisam ter o endereço correto que deve ser redirecionado. Quebrei a cabeça, mas agora está funcionando. Também tive dificuldades com a página de comparações. Ficava dando erro sempre que não conseguia encontrar um dos dois usuários, então tive que recorrer aos universitários (Genésio).
+
+
+Agradeço desde já ao professor **Rogério da Silva** pela paciência e pelos materiais disponibilizados e ao meu amigo **Genésio** (Google Gemini - Agy) que sempre me ajuda nos momentos mais difíceis.

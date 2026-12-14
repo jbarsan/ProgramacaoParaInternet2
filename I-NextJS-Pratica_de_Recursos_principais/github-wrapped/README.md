@@ -1,4 +1,4 @@
-# GitHub Wrapped — Next.js 16 + Supabase
+# GitHub Wrapped — Next.js + Supabase
 
 Aplicação web que transforma a atividade pública de um usuário do GitHub em uma retrospectiva interativa no estilo *stories*, com persistência no Supabase e link público compartilhável.
 
@@ -37,18 +37,18 @@ Aplicação web que transforma a atividade pública de um usuário do GitHub em 
 
 ## Requisito → Arquivo(s) (10 recursos do Next.js 16)
 
-| # | Recurso | Arquivo(s) | Status |
-| --- | --- | --- | --- |
-| 1 | Sistema de Roteamento | `app/(site)/page.tsx`, `app/(site)/ranking/page.tsx`, `app/(site)/[usuario]/layout.tsx`, `app/(site)/[usuario]/page.tsx`, `app/(site)/[usuario]/compartilhar/page.tsx`, `app/(site)/[usuario]/@modal/default.tsx`, `app/(site)/[usuario]/@modal/(.)compartilhar/page.tsx`, `app/(site)/[usuario]/[tela]/page.tsx` | Concluído |
-| 2 | Sistema de Layouts | `app/layout.tsx`, `app/globals.css`, `app/(site)/[usuario]/layout.tsx`, `app/(site)/[usuario]/[tela]/layout.tsx`, `components/StoryShell.tsx` | Concluído |
-| 3 | Sistema de Navegação | `components/StoryShell.tsx` (`useRouter`, `<Link>`), `app/(site)/[usuario]/page.tsx` (`<Link>`), `app/(site)/[usuario]/[tela]/page.tsx` (`<Link>`), `app/(site)/page.tsx` (`<Link>`) | Concluído |
-| 4 | Loading e Streaming | `app/(site)/[usuario]/[tela]/loading.tsx`, `components/Skeletons.tsx`, `app/(site)/page.tsx` (`<Suspense>`), `app/(site)/ranking/page.tsx` (`<Suspense>`) | Concluído |
-| 5 | Tratamento de Erros | `app/(site)/[usuario]/not-found.tsx`, `app/(site)/[usuario]/error.tsx`, `app/(site)/[usuario]/[tela]/error.tsx`, `app/(site)/[usuario]/page.tsx` (`notFound()`), `app/(site)/[usuario]/[tela]/page.tsx` (`notFound()`) | Concluído |
-| 6 | Server Components | `app/(site)/page.tsx`, `app/(site)/ranking/page.tsx`, `app/(site)/[usuario]/page.tsx`, `app/(site)/[usuario]/[tela]/page.tsx`, `components/GenerateForm.tsx`, `components/ReactionsBar.tsx`, `components/StoryShell.tsx` | Concluído |
-| 7 | Busca de Dados | `lib/github.ts`, `lib/supabase.ts`, `lib/metrics.ts`, `lib/wrapped.ts` | Concluído |
-| 8 | Sistema de Cache | `lib/github.ts`, `lib/wrapped.ts` (`'use cache'`, `cacheLife`, `cacheTag`) | Concluído |
-| 9 | Server Actions | `lib/actions.ts` (`gerarWrapped`, `reagir`, `atualizarWrapped`, `updateTag`), `components/GenerateForm.tsx`, `components/ReactionsBar.tsx`, `components/RefreshButton.tsx` (`useActionState`) | Concluído |
-| 10 | API Routes | `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts`, `components/ViewTracker.tsx` | Concluído |
+| #   | Recurso               | Arquivo(s)                                                                                                                                                                                                                                                                                                        |
+| --- | --------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1   | Sistema de Roteamento | `app/(site)/page.tsx`, `app/(site)/ranking/page.tsx`, `app/(site)/[usuario]/layout.tsx`, `app/(site)/[usuario]/page.tsx`, `app/(site)/[usuario]/compartilhar/page.tsx`, `app/(site)/[usuario]/@modal/default.tsx`, `app/(site)/[usuario]/@modal/(.)compartilhar/page.tsx`, `app/(site)/[usuario]/[tela]/page.tsx` |
+| 2   | Sistema de Layouts    | `app/layout.tsx`, `app/globals.css`, `app/(site)/[usuario]/layout.tsx`, `app/(site)/[usuario]/[tela]/layout.tsx`, `components/StoryShell.tsx`                                                                                                                                                                     |
+| 3   | Sistema de Navegação  | `components/StoryShell.tsx` (`useRouter`, `<Link>`), `app/(site)/[usuario]/page.tsx` (`<Link>`), `app/(site)/[usuario]/[tela]/page.tsx` (`<Link>`), `app/(site)/page.tsx` (`<Link>`)                                                                                                                              |
+| 4   | Loading e Streaming   | `app/(site)/[usuario]/[tela]/loading.tsx`, `components/Skeletons.tsx`, `app/(site)/page.tsx` (`<Suspense>`), `app/(site)/ranking/page.tsx` (`<Suspense>`)                                                                                                                                                         |
+| 5   | Tratamento de Erros   | `app/(site)/[usuario]/not-found.tsx`, `app/(site)/[usuario]/error.tsx`, `app/(site)/[usuario]/[tela]/error.tsx`, `app/(site)/[usuario]/page.tsx` (`notFound()`), `app/(site)/[usuario]/[tela]/page.tsx` (`notFound()`)                                                                                            |
+| 6   | Server Components     | `app/(site)/page.tsx`, `app/(site)/ranking/page.tsx`, `app/(site)/[usuario]/page.tsx`, `app/(site)/[usuario]/[tela]/page.tsx`, `components/GenerateForm.tsx`, `components/ReactionsBar.tsx`, `components/StoryShell.tsx`                                                                                          |
+| 7   | Busca de Dados        | `lib/github.ts`, `lib/supabase.ts`, `lib/metrics.ts`, `lib/wrapped.ts`                                                                                                                                                                                                                                            |
+| 8   | Sistema de Cache      | `lib/github.ts`, `lib/wrapped.ts` (`'use cache'`, `cacheLife`, `cacheTag`)                                                                                                                                                                                                                                        |
+| 9   | Server Actions        | `lib/actions.ts` (`gerarWrapped`, `reagir`, `atualizarWrapped`, `updateTag`), `components/GenerateForm.tsx`, `components/ReactionsBar.tsx`, `components/RefreshButton.tsx` (`useActionState`)                                                                                                                     |
+| 10  | API Routes            | `app/api/wrapped/[usuario]/route.ts`, `app/api/wrapped/[usuario]/view/route.ts`, `components/ViewTracker.tsx`                                                                                                                                                                                                     |
 
 ## Bônus implementados
 
